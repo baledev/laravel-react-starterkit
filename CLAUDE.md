@@ -92,6 +92,10 @@ The frontend only learns what the user may do from `auth.can.*`; `auth.user` is 
 - Neither table has a foreign key to users, unlike other history: accounts stay deletable, so records keep a copy of the actor, subject and email address.
 - Records are pruned by the scheduled `model:prune` after the periods in `config/audit.php`.
 
+### Error pages
+
+`AppServiceProvider::configureErrorPages` renders `pages/error.tsx` for 403, 404, 500 and 503, and sends an expired page (419) back with a toast. JSON responses are left alone, and with `APP_DEBUG` on a 500 keeps Laravel's debug page. The page has no layout and must not rely on shared props, which are missing when the error happens before `HandleInertiaRequests` runs. A new status needs both the list in the provider and an entry in the page.
+
 ### Routing and frontend
 
 - `routes/web.php` requires `settings.php` and `admin.php`. Fortify registers the auth routes itself; its Inertia views are mapped in `FortifyServiceProvider`.

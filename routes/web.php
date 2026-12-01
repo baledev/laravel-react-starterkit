@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\ActivationController;
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
@@ -34,6 +35,8 @@ Route::middleware('auth')->group(function () {
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('notifications/{notification}', [NotificationController::class, 'update'])->name('notifications.update');
+
+    Route::get('users/{user}/avatar', AvatarController::class)->name('users.avatar');
 
     Route::post('attachments', [AttachmentController::class, 'store'])
         ->middleware('throttle:30,1')

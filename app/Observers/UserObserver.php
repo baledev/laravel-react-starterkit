@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Actions\Audit\RecordAuditLog;
 use App\Enums\AuditEvent;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Add the creation, renaming and deletion of accounts to the audit log. Other
@@ -48,6 +49,10 @@ class UserObserver
 
     public function deleted(User $user): void
     {
+        if ($user->avatar_path !== null) {
+            Storage::disk(config()->string('attachments.disk'))->delete($user->avatar_path);
+        }
+
         $changes = [];
 
         foreach (self::RECORDED as $attribute) {

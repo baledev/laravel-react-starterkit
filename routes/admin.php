@@ -6,11 +6,22 @@ use App\Http\Controllers\Admin\DeactivationController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SignInController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserImportController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
     Route::middleware('can:manage-users')->group(function () {
         Route::get('users', [UserController::class, 'index'])->name('users.index');
+
+        Route::get('users/export', [UserController::class, 'export'])
+            ->middleware('throttle:10,1')
+            ->name('users.export');
+
+        Route::get('users/import/template', [UserImportController::class, 'template'])->name('users.import.template');
+
+        Route::post('users/import', [UserImportController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('users.import.store');
 
         Route::post('users', [UserController::class, 'store'])
             ->middleware('throttle:30,1')

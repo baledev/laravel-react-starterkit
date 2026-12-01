@@ -1,4 +1,5 @@
 import type { ActivationLink, Auth } from '@/types/auth';
+import type { ImportErrorReport } from '@/types/data-table';
 import type { FlashToast } from '@/types/ui';
 
 declare module 'react' {
@@ -15,6 +16,7 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             locale: string;
             locales: { value: string; label: string; shortLabel: string }[];
+            unreadNotifications: number;
             timezone: string;
             translations: Record<string, string>;
             [key: string]: unknown;
@@ -22,6 +24,7 @@ declare module '@inertiajs/core' {
         flashDataType: {
             toast?: FlashToast;
             activationLink?: ActivationLink;
+            importErrors?: ImportErrorReport;
         };
     }
 }

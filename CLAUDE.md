@@ -142,6 +142,29 @@ Frontend:
 - Add `selectColumn<Row>()` as the first column only when the page has bulk actions. The selection survives paging and sorting, and is cleared when the search or filters change.
 - With the React Compiler, a component that receives a TanStack `column`, `row` or `cell` and calls its state methods needs the `'use no memo'` directive.
 
+### Export and import
+
+Excel files are read and written with `openspout/openspout`, which streams rows instead of loading the file.
+
+- **Export**: an index page opts in by adding a `GET` route that takes its own `DataTableRequest`, builds the query with the same private method as `index`, and returns `App\Actions\Exports\StreamSpreadsheet` (headings plus a lazy iterable of rows, such as `->lazy(500)->map(...)`). The route is gated and throttled like the page. On the page, pass `exportUrl` to `DataTable`: the Export button adds the table's search, filters and sorting (not the page) to that URL. Reference: `UserController@export`. `make:crud` does not generate it.
+- **Import**: `Actions/Imports/ReadSpreadsheet` reads the first sheet of an `.xlsx` or `.csv` (headings in row 1, lowercased) and an action per resource validates every row before it creates anything. Everything is one transaction: when a row is invalid nothing is imported and the problems are flashed as `importErrors` (`ImportErrorReport`, capped at 100 rows). Headings and the template stay in English since the file is read by those names. Reference: `ImportUsers`, `UserImportController`, `components/import-users-sheet.tsx`. Imported accounts start pending; their links are not shown, generate them from the users page.
+- Neither is recorded in the audit log, except the accounts that the user observer records.
+
+### File uploads
+
+Files live on a private disk (`config/attachments.php`, default `local`, which is not served) and are only reachable through `AttachmentController`, never by URL.
+
+- Upload is two steps. `components/file-upload.tsx` posts each file as soon as it is chosen (`attachments.store`, an `attachments` row owned by the uploader and attached to nothing) and puts the ids in hidden `{name}[]` inputs. The form then sends the ids; the Form Request uses `App\Concerns\AttachmentValidationRules` (own, unattached uploads only) and the controller calls `App\Actions\Attachments\AttachFiles`. Unattached uploads are removed by the scheduled `model:prune` after `attachments.unattached_ttl_hours`.
+- A model that owns files uses `App\Concerns\HasAttachments` and needs a `view` and an `update` ability (policy or gate): reading a file asks `view` and removing it asks `update` on the owner, and until a file is attached only its uploader can read it. Files are deleted with their record.
+- Downloads are always `attachment` with `nosniff`. Allowed types and size are in the config and checked on content, not on the name the browser sent.
+
+### Notifications
+
+In-app notifications use Laravel's `database` channel, listed at `/notifications` (every signed-in user, their own only) with an unread badge from the `unreadNotifications` shared prop (not `notifications`, which pages use for their own data).
+
+- A `Notification` stores `message` as English text with `{{name}}` placeholders, `params` and a relative `url` in `toArray()`; the page translates it with `i18n.t(message, params)`. Add the text to `lang/id.json` by hand, since it is not a literal `t('…')`.
+- Send it from the code that means it, as `AccountActivated` is from `ActivateAccount`. Find the recipients with a query, not `permission()`, which throws when the permission was never seeded.
+
 ### Create and edit forms
 
 - **Simple form** (a few fields in one group, no line items, no steps): a `Sheet` opened from the index page, from the toolbar for create and from the row actions for edit.

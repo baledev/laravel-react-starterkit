@@ -51,6 +51,7 @@ export function DataTable<TData extends { id: number | string }>({
     searchPlaceholder,
     filters,
     actions,
+    exportUrl,
     bulkActions,
     emptyMessage = 'No results.',
 }: {
@@ -63,6 +64,8 @@ export function DataTable<TData extends { id: number | string }>({
     filters?: DataTableFilter[];
     /** Toolbar buttons, such as "Add". */
     actions?: ReactNode;
+    /** Shows an Export button that downloads the rows of the current search, filters and sorting from this URL. */
+    exportUrl?: string;
     /** Shown while rows are selected. Needs `selectColumn()`. */
     bulkActions?: (
         selectedIds: string[],
@@ -144,6 +147,7 @@ export function DataTable<TData extends { id: number | string }>({
                 searchPlaceholder={searchPlaceholder}
                 filters={filters}
                 actions={actions}
+                exportUrl={exportUrl}
             />
 
             {bulkActions && selectedIds.length > 0 && (

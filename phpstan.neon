@@ -11,3 +11,12 @@ parameters:
         - routes/
 
     level: 7
+
+    ignoreErrors:
+        # Building blocks for the models and requests of the resources made from this
+        # starter kit. Nothing in the starter kit itself uses them; the tests do.
+        -
+            identifier: trait.unused
+            paths:
+                - app/Concerns/AttachmentValidationRules.php
+                - app/Concerns/HasAttachments.php

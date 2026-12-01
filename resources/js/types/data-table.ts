@@ -27,6 +27,13 @@ export type DataTableQuery = {
     filters: Record<string, string[]>;
 };
 
+/** Mirrors the `importErrors` flash of `UserImportController`. */
+export type ImportErrorReport = {
+    /** Rows with problems, of which `rows` holds the first ones. */
+    total: number;
+    rows: { row: number; messages: string[] }[];
+};
+
 export type DataTableFilterOption = {
     value: string;
     label: string;

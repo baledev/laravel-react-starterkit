@@ -1,5 +1,5 @@
 import type { ReactTable, RowData } from '@tanstack/react-table';
-import { X } from 'lucide-react';
+import { Download, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { DataTableFacetedFilter } from '@/components/data-table/data-table-faceted-filter';
 import { DataTableSearch } from '@/components/data-table/data-table-search';
@@ -7,8 +7,29 @@ import { DataTableViewOptions } from '@/components/data-table/data-table-view-op
 import type { DataTableFeatures } from '@/components/data-table/features';
 import { Button } from '@/components/ui/button';
 import type { DataTableControls } from '@/hooks/use-data-table-query';
-import type { DataTableFilter } from '@/types';
+import type { DataTableFilter, DataTableQuery } from '@/types';
 import { useTranslation } from 'react-i18next';
+
+/**
+ * The export link: the table's search, filters and sorting, without paging, so
+ * the file holds every row the table could show.
+ */
+function exportHref(baseUrl: string, query: DataTableQuery): string {
+    const params = new URLSearchParams();
+
+    if (query.search) {
+        params.set('search', query.search);
+    }
+
+    params.set('sort', query.sort);
+    params.set('direction', query.direction);
+
+    Object.entries(query.filters).forEach(([key, values]) => {
+        values.forEach((value) => params.append(`filters[${key}][]`, value));
+    });
+
+    return `${baseUrl}?${params.toString()}`;
+}
 
 export function DataTableToolbar<TData extends RowData>({
     table,
@@ -16,12 +37,14 @@ export function DataTableToolbar<TData extends RowData>({
     searchPlaceholder,
     filters = [],
     actions,
+    exportUrl,
 }: {
     table: ReactTable<DataTableFeatures, TData>;
     controls: DataTableControls;
     searchPlaceholder?: string;
     filters?: DataTableFilter[];
     actions?: ReactNode;
+    exportUrl?: string;
 }) {
     const { t } = useTranslation();
     const { query, setSearch, setFilter, reset } = controls;
@@ -56,6 +79,18 @@ export function DataTableToolbar<TData extends RowData>({
                 )}
             </div>
             <div className="flex items-center gap-2">
+                {exportUrl && (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        render={
+                            <a href={exportHref(exportUrl, query)} download />
+                        }
+                    >
+                        <Download />
+                        {t('Export')}
+                    </Button>
+                )}
                 <DataTableViewOptions table={table} />
                 {actions}
             </div>

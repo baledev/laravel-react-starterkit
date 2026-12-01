@@ -5,11 +5,13 @@ namespace App\Models;
 use App\Concerns\ProtectsLastAdministrator;
 use App\Observers\UserObserver;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -22,6 +24,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string|null $avatar_path Path of the profile photo on the attachments disk
+ * @property-read string|null $avatar URL of the profile photo
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property bool $is_active
@@ -36,7 +40,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'activation_token', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Appends(['avatar'])]
+#[Hidden(['avatar_path', 'password', 'activation_token', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 #[ObservedBy(UserObserver::class)]
 class User extends Authenticatable implements PasskeyUser
 {
@@ -49,6 +54,19 @@ class User extends Authenticatable implements PasskeyUser
     public static function hashActivationToken(string $token): string
     {
         return hash('sha256', $token);
+    }
+
+    /**
+     * The URL of the profile photo. The file name changes with every upload, so
+     * the version in the query keeps browsers from showing an old photo.
+     *
+     * @return Attribute<non-falsy-string|null, never>
+     */
+    protected function avatar(): Attribute
+    {
+        return Attribute::get(fn (): ?string => $this->avatar_path === null
+            ? null
+            : route('users.avatar', $this, absolute: false).'?v='.substr(md5($this->avatar_path), 0, 8));
     }
 
     /**

@@ -87,6 +87,7 @@ Conventions are described in `CLAUDE.md`.
 
 - Set `APP_ENV=production`, `APP_DEBUG=false` and `APP_URL`.
 - Behind a reverse proxy, set `TRUSTED_PROXIES`.
+- Administrators create roles and choose their permissions on the Roles page. Deploying does not undo those changes.
 - Administrators can deactivate or permanently delete other accounts. Deactivate people who leave, so their records are kept.
 - Users cannot delete their own account. Set `ACCOUNT_SELF_DELETION=true` to allow it.
 - On every deploy, run `php artisan migrate --force` and `php artisan db:seed --class=RolePermissionSeeder --force`.

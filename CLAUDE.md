@@ -29,6 +29,7 @@ composer ci:check       # what CI runs: frontend check, tsc, composer test
 - Tests run against a real PostgreSQL database, `laravel_starterkit_testing` (see `phpunit.xml`), which must exist.
 - Feature tests render the Blade root view, so they need either `pnpm run build` output or a running Vite dev server. Inertia assertions also fail if the page component file does not exist.
 - `resources/js/{actions,routes,wayfinder}` are generated and gitignored. After changing routes or controllers, run `php artisan wayfinder:generate --with-form` (the Vite dev server and build also do it) before type checking.
+- `resources/js/types/permissions.ts` is generated too, but committed. Run `php artisan permissions:types` after changing the `Permission` enum; a test fails while it is stale.
 
 ## Architecture
 
@@ -63,11 +64,21 @@ Users cannot delete their own account unless `ACCOUNT_SELF_DELETION` is enabled 
 
 ### The last administrator
 
-An active account with `manage-users` must always remain. The `ProtectsLastAdministrator` concern (used by `User` instead of `HasRoles`) makes `delete()`, deactivating through `save()`, `removeRole()`, `syncRoles()`, `revokePermissionTo()` and `syncPermissions()` throw `LastAdministratorException`, which returns the user to the previous page with an error toast. Change accounts through these model methods: query builder writes, `roles()->detach()` and changes to a role's permissions skip the check. `user:create-admin` is the only exception, so that access can be recovered from the console.
+An active account with `manage-users` must always remain. The `ProtectsLastAdministrator` concern (used by `User` instead of `HasRoles`) makes `delete()`, deactivating through `save()`, `removeRole()`, `syncRoles()`, `revokePermissionTo()` and `syncPermissions()` throw `LastAdministratorException`, which returns the user to the previous page with an error toast. Change accounts through these model methods: query builder writes and `roles()->detach()` skip the check. `user:create-admin` is the only exception, so that access can be recovered from the console.
+
+`App\Models\Role` (set in `config/permission.php`; use it instead of the Spatie class) applies the same check to `delete()`, `revokePermissionTo()` and `syncPermissions()` on a role. It also throws `ProtectedRoleException` when the administrator role (`Role::ADMINISTRATOR`) would be renamed, deleted or lose a permission in `Permission::essential()`. `permissions()->detach()` and changes made from the permission's side skip both checks.
 
 ### Authorization
 
-Routes are gated by permission (`can:manage-users`), not role name. Roles and permissions are defined in `RolePermissionSeeder`, which is idempotent, must be run on deploy, and must be seeded in any test that relies on them. The frontend only learns what the user may do from the `auth.can.*` shared props in `HandleInertiaRequests`; `auth.user` is deliberately sent without relations.
+Routes are gated by permission (`can:manage-users`), not role name. Permissions are defined only in the `App\Enums\Permission` enum. To add one:
+
+1. Add the case with its `label()` and `description()`.
+2. Run `php artisan permissions:types`.
+3. Gate the routes with it. The seeder, the role pages, the `auth.can.*` shared props and their `Can` type follow the enum.
+
+Roles and their permissions are managed at `/admin/roles` (`manage-roles`), so the database, not the code, says what a role may do. `RolePermissionSeeder` must be run on deploy and seeded in any test that relies on roles. It only adds what is missing: the administrator role receives each new permission once and always has the essential ones, and other starting roles are created only together with the administrator role. Keep it from undoing changes made in the interface.
+
+The frontend only learns what the user may do from `auth.can.*`; `auth.user` is deliberately sent without relations.
 
 ### Routing and frontend
 

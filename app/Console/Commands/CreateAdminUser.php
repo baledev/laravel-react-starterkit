@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Actions\Invitations\GenerateActivationLink;
 use App\Concerns\ProfileValidationRules;
+use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Console\Attributes\Description;
@@ -46,7 +47,7 @@ class CreateAdminUser extends Command
             $user = User::create([...$validator->validated(), 'password' => Str::random(40)]);
         }
 
-        $user->assignRole('admin');
+        $user->assignRole(Role::ADMINISTRATOR);
 
         if ($user->is_active && ! $this->confirm('This account is already active. Reset its password and generate a new activation link?')) {
             $this->components->info("{$user->email} is an administrator. The password was not changed.");

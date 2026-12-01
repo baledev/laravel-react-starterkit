@@ -12,6 +12,15 @@ export type User = {
 
 export type Auth = {
     user: User;
+    can: {
+        manageUsers: boolean;
+    };
+};
+
+export type ActivationLink = {
+    name: string;
+    url: string;
+    expiresAt: string;
 };
 
 export type Passkey = {

@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { index } from '@/routes/admin/roles';
 import type { ManagedRole, PermissionOption } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 /** The fields of a role, shared by the create and edit pages. */
 export default function RoleForm({
@@ -21,25 +22,26 @@ export default function RoleForm({
     permissions: PermissionOption[];
     submitLabel: string;
 }) {
+    const { t } = useTranslation();
     return (
         <Form {...action} className="max-w-xl space-y-8">
             {({ processing, errors }) => (
                 <>
                     <div className="grid gap-2">
-                        <Label htmlFor="name">Name</Label>
+                        <Label htmlFor="name">{t('Name')}</Label>
                         <Input
                             id="name"
                             name="name"
                             required
                             maxLength={50}
                             autoComplete="off"
-                            placeholder="Role name"
+                            placeholder={t('Role name')}
                             defaultValue={role?.name}
                             readOnly={role?.isAdministrator}
                         />
                         {role?.isAdministrator && (
                             <p className="text-sm text-muted-foreground">
-                                The administrator role cannot be renamed.
+                                {t('The administrator role cannot be renamed.')}
                             </p>
                         )}
                         <InputError message={errors.name} />
@@ -47,7 +49,7 @@ export default function RoleForm({
 
                     <fieldset className="grid gap-4">
                         <legend className="mb-4 text-sm font-medium">
-                            Permissions
+                            {t('Permissions')}
                         </legend>
                         {permissions.map((permission) => (
                             <div
@@ -68,12 +70,12 @@ export default function RoleForm({
                                 />
                                 <div className="grid gap-1">
                                     <Label htmlFor={permission.value}>
-                                        {permission.label}
+                                        {t(permission.label)}
                                     </Label>
                                     <p className="text-sm text-muted-foreground">
-                                        {permission.description}
+                                        {t(permission.description)}
                                         {permission.locked &&
-                                            ' Administrators always have this permission.'}
+                                            ` ${t('Administrators always have this permission.')}`}
                                     </p>
                                 </div>
                             </div>
@@ -90,14 +92,14 @@ export default function RoleForm({
                     <div className="flex items-center gap-2">
                         <Button type="submit" disabled={processing}>
                             {processing && <Spinner />}
-                            {submitLabel}
+                            {t(submitLabel)}
                         </Button>
                         <Button
                             variant="outline"
                             nativeButton={false}
                             render={<Link href={index()} />}
                         >
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                     </div>
                 </>

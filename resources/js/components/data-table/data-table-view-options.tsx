@@ -11,6 +11,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useTranslation } from 'react-i18next';
 
 /** The "View" menu that shows and hides columns. */
 export function DataTableViewOptions<TData extends RowData>({
@@ -18,6 +19,7 @@ export function DataTableViewOptions<TData extends RowData>({
 }: {
     table: ReactTable<DataTableFeatures, TData>;
 }) {
+    const { t } = useTranslation();
     const columns = table
         .getAllLeafColumns()
         .filter((column) => column.getCanHide());
@@ -32,11 +34,11 @@ export function DataTableViewOptions<TData extends RowData>({
                 render={<Button variant="outline" size="sm" />}
             >
                 <Settings2 />
-                View
+                {t('View')}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
                 <DropdownMenuGroup>
-                    <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+                    <DropdownMenuLabel>{t('Toggle columns')}</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {columns.map((column) => (
                         <DropdownMenuCheckboxItem
@@ -47,7 +49,9 @@ export function DataTableViewOptions<TData extends RowData>({
                                 column.toggleVisibility(checked)
                             }
                         >
-                            {column.columnDef.meta?.title ?? column.id}
+                            {column.columnDef.meta?.title
+                                ? t(column.columnDef.meta.title)
+                                : column.id}
                         </DropdownMenuCheckboxItem>
                     ))}
                 </DropdownMenuGroup>

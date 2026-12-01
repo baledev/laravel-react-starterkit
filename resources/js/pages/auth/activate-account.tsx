@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/activation';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     token: string;
@@ -20,17 +21,19 @@ export default function ActivateAccount({
     account,
     passwordRules,
 }: Props) {
+    const { t } = useTranslation();
     return (
         <>
-            <Head title="Activate account" />
+            <Head title={t('Activate account')} />
 
             {account === null ? (
                 <div className="space-y-4 text-center text-sm">
                     <p role="alert">
-                        This activation link is invalid or has expired. Ask your
-                        administrator for a new one.
+                        {t(
+                            'This activation link is invalid or has expired. Ask your administrator for a new one.',
+                        )}
                     </p>
-                    <TextLink href={login()}>Go to log in</TextLink>
+                    <TextLink href={login()}>{t('Go to log in')}</TextLink>
                 </div>
             ) : (
                 <Form
@@ -41,7 +44,9 @@ export default function ActivateAccount({
                         <div className="grid gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="email">
-                                    Email for {account.name}
+                                    {t('Email for {{name}}', {
+                                        name: account.name,
+                                    })}
                                 </Label>
                                 <Input
                                     id="email"
@@ -55,7 +60,9 @@ export default function ActivateAccount({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">Password</Label>
+                                <Label htmlFor="password">
+                                    {t('Password')}
+                                </Label>
                                 <PasswordInput
                                     id="password"
                                     name="password"
@@ -63,7 +70,7 @@ export default function ActivateAccount({
                                     className="mt-1 block w-full"
                                     required
                                     autoFocus
-                                    placeholder="Password"
+                                    placeholder={t('Password')}
                                     passwordrules={passwordRules}
                                 />
                                 <InputError message={errors.password} />
@@ -71,7 +78,7 @@ export default function ActivateAccount({
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password_confirmation">
-                                    Confirm password
+                                    {t('Confirm password')}
                                 </Label>
                                 <PasswordInput
                                     id="password_confirmation"
@@ -79,7 +86,7 @@ export default function ActivateAccount({
                                     autoComplete="new-password"
                                     className="mt-1 block w-full"
                                     required
-                                    placeholder="Confirm password"
+                                    placeholder={t('Confirm password')}
                                     passwordrules={passwordRules}
                                 />
                                 <InputError
@@ -94,7 +101,7 @@ export default function ActivateAccount({
                                 data-test="activate-account-button"
                             >
                                 {processing && <Spinner />}
-                                Activate account
+                                {t('Activate account')}
                             </Button>
                         </div>
                     )}

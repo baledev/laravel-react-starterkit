@@ -9,7 +9,9 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useClipboard } from '@/hooks/use-clipboard';
+import { useFormatter } from '@/hooks/use-formatter';
 import type { ActivationLink } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 const loopbackHosts = ['localhost', '127.0.0.1', '[::1]'];
 
@@ -37,6 +39,8 @@ export default function ActivationLinkDialog({
 }
 
 function ActivationLinkDetails({ link }: { link: ActivationLink }) {
+    const { t } = useTranslation();
+    const { dateTime } = useFormatter();
     const input = useRef<HTMLInputElement>(null);
     const [copiedText, copy] = useClipboard();
     const [copyFailed, setCopyFailed] = useState(false);
@@ -56,11 +60,14 @@ function ActivationLinkDetails({ link }: { link: ActivationLink }) {
 
     return (
         <>
-            <DialogTitle>Activation link for {link.name}</DialogTitle>
+            <DialogTitle>
+                {t('Activation link for {{name}}', { name: link.name })}
+            </DialogTitle>
             <DialogDescription>
-                Send this link to the user. It works once, expires on{' '}
-                {new Date(link.expiresAt).toLocaleString()}, and cannot be shown
-                again after you close this window.
+                {t(
+                    'Send this link to the user. It works once, expires on {{date}}, and cannot be shown again after you close this window.',
+                    { date: dateTime(link.expiresAt) },
+                )}
             </DialogDescription>
 
             <div className="flex gap-2">
@@ -68,28 +75,29 @@ function ActivationLinkDetails({ link }: { link: ActivationLink }) {
                     ref={input}
                     value={link.url}
                     readOnly
-                    aria-label="Activation link"
+                    aria-label={t('Activation link')}
                     onFocus={(event) => event.target.select()}
                     data-test="activation-link-input"
                 />
                 <Button type="button" onClick={copyLink}>
                     {copiedText === link.url ? <Check /> : <Copy />}
-                    {copiedText === link.url ? 'Copied' : 'Copy link'}
+                    {copiedText === link.url ? t('Copied') : t('Copy link')}
                 </Button>
             </div>
 
             {copyFailed && (
                 <p role="alert" className="text-sm text-muted-foreground">
-                    Automatic copying is not available. The link is selected,
-                    press Ctrl+C (or ⌘+C) to copy it.
+                    {t(
+                        'Automatic copying is not available. The link is selected, press Ctrl+C (or ⌘+C) to copy it.',
+                    )}
                 </p>
             )}
 
             {isLoopback && (
                 <p role="alert" className="text-sm text-destructive">
-                    This link only works on this computer. Open the application
-                    through its network address or domain, then generate the
-                    link again.
+                    {t(
+                        'This link only works on this computer. Open the application through its network address or domain, then generate the link again.',
+                    )}
                 </p>
             )}
         </>

@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
 import type { ManagedUser } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 export default function EditUserSheet({
     user,
@@ -32,6 +33,7 @@ export default function EditUserSheet({
     roles: string[];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
     return (
         <Sheet
             open={user !== null}
@@ -45,10 +47,11 @@ export default function EditUserSheet({
                 {user && (
                     <>
                         <SheetHeader>
-                            <SheetTitle>Edit user</SheetTitle>
+                            <SheetTitle>{t('Edit user')}</SheetTitle>
                             <SheetDescription>
-                                Change the name, email address or role of this
-                                account.
+                                {t(
+                                    'Change the name, email address or role of this account.',
+                                )}
                             </SheetDescription>
                         </SheetHeader>
 
@@ -64,7 +67,7 @@ export default function EditUserSheet({
                                     <div className="grid flex-1 auto-rows-min gap-6 overflow-y-auto px-4">
                                         <div className="grid gap-2">
                                             <Label htmlFor="edit-name">
-                                                Name
+                                                {t('Name')}
                                             </Label>
                                             <Input
                                                 id="edit-name"
@@ -78,7 +81,7 @@ export default function EditUserSheet({
 
                                         <div className="grid gap-2">
                                             <Label htmlFor="edit-email">
-                                                Email address
+                                                {t('Email address')}
                                             </Label>
                                             <Input
                                                 id="edit-email"
@@ -95,7 +98,7 @@ export default function EditUserSheet({
 
                                         <div className="grid gap-2">
                                             <Label htmlFor="edit-role">
-                                                Role
+                                                {t('Role')}
                                             </Label>
                                             <Select
                                                 name="role"
@@ -108,7 +111,11 @@ export default function EditUserSheet({
                                                     id="edit-role"
                                                     className="w-full capitalize"
                                                 >
-                                                    <SelectValue placeholder="Select role" />
+                                                    <SelectValue
+                                                        placeholder={t(
+                                                            'Select role',
+                                                        )}
+                                                    />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     {roles.map((role) => (
@@ -132,14 +139,14 @@ export default function EditUserSheet({
                                             disabled={processing}
                                         >
                                             {processing && <Spinner />}
-                                            Save changes
+                                            {t('Save changes')}
                                         </Button>
                                         <SheetClose
                                             render={
                                                 <Button variant="outline" />
                                             }
                                         >
-                                            Cancel
+                                            {t('Cancel')}
                                         </SheetClose>
                                     </SheetFooter>
                                 </>

@@ -5,6 +5,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useTranslation } from 'react-i18next';
 
 export function DataTablePageSize({
     value,
@@ -15,9 +16,10 @@ export function DataTablePageSize({
     options: number[];
     onChange: (value: number) => void;
 }) {
+    const { t } = useTranslation();
     return (
         <div className="flex items-center gap-2">
-            <span className="text-sm font-medium">Rows per page</span>
+            <span className="text-sm font-medium">{t('Rows per page')}</span>
             <Select
                 value={value}
                 onValueChange={(next) => {
@@ -29,7 +31,7 @@ export function DataTablePageSize({
                 <SelectTrigger
                     size="sm"
                     className="w-18"
-                    aria-label="Rows per page"
+                    aria-label={t('Rows per page')}
                 >
                     <SelectValue />
                 </SelectTrigger>

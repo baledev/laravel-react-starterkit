@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import type { ManagedUser } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 export default function DeleteUserDialog({
     user,
@@ -19,6 +20,7 @@ export default function DeleteUserDialog({
     user: ManagedUser | null;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
     return (
         <Dialog
             open={user !== null}
@@ -31,11 +33,13 @@ export default function DeleteUserDialog({
             <DialogContent>
                 {user && (
                     <>
-                        <DialogTitle>Delete {user.name}?</DialogTitle>
+                        <DialogTitle>
+                            {t('Delete {{name}}?', { name: user.name })}
+                        </DialogTitle>
                         <DialogDescription>
-                            The account is removed permanently and cannot be
-                            restored. To keep its records, for example when
-                            someone leaves, deactivate it instead.
+                            {t(
+                                'The account is removed permanently and cannot be restored. To keep its records, for example when someone leaves, deactivate it instead.',
+                            )}
                         </DialogDescription>
 
                         <Form
@@ -48,7 +52,7 @@ export default function DeleteUserDialog({
                                     <DialogClose
                                         render={<Button variant="secondary" />}
                                     >
-                                        Cancel
+                                        {t('Cancel')}
                                     </DialogClose>
                                     <Button
                                         type="submit"
@@ -56,7 +60,7 @@ export default function DeleteUserDialog({
                                         disabled={processing}
                                     >
                                         {processing && <Spinner />}
-                                        Delete user
+                                        {t('Delete user')}
                                     </Button>
                                 </DialogFooter>
                             )}

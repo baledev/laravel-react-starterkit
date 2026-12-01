@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import type { ManagedUser } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 export default function DeactivateUserDialog({
     user,
@@ -19,6 +20,7 @@ export default function DeactivateUserDialog({
     user: ManagedUser | null;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
     return (
         <Dialog
             open={user !== null}
@@ -31,12 +33,13 @@ export default function DeactivateUserDialog({
             <DialogContent>
                 {user && (
                     <>
-                        <DialogTitle>Deactivate {user.name}?</DialogTitle>
+                        <DialogTitle>
+                            {t('Deactivate {{name}}?', { name: user.name })}
+                        </DialogTitle>
                         <DialogDescription>
-                            The user is signed out and cannot log in. Their
-                            password, activation link, two-factor settings and
-                            passkeys stop working. You can reactivate the
-                            account later with a new activation link.
+                            {t(
+                                'The user is signed out and cannot log in. Their password, activation link, two-factor settings and passkeys stop working. You can reactivate the account later with a new activation link.',
+                            )}
                         </DialogDescription>
 
                         <Form
@@ -49,7 +52,7 @@ export default function DeactivateUserDialog({
                                     <DialogClose
                                         render={<Button variant="secondary" />}
                                     >
-                                        Cancel
+                                        {t('Cancel')}
                                     </DialogClose>
                                     <Button
                                         type="submit"
@@ -57,7 +60,7 @@ export default function DeactivateUserDialog({
                                         disabled={processing}
                                     >
                                         {processing && <Spinner />}
-                                        Deactivate
+                                        {t('Deactivate')}
                                     </Button>
                                 </DialogFooter>
                             )}

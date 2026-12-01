@@ -17,6 +17,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import i18n from '@/i18n';
 import { userStatuses } from '@/lib/user-statuses';
 import { index } from '@/routes/admin/users';
 import type {
@@ -26,6 +27,7 @@ import type {
     ManagedUser,
     Paginated,
 } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     users: Paginated<ManagedUser>;
@@ -57,7 +59,7 @@ function userColumns(
             meta: { title: 'Email' },
         }),
         column.accessor('roles', {
-            header: 'Role',
+            header: () => i18n.t('Role'),
             cell: ({ row }) => (
                 <span className="capitalize">
                     {row.original.roles.join(', ') || '-'}
@@ -66,29 +68,31 @@ function userColumns(
             meta: { title: 'Role' },
         }),
         column.accessor('status', {
-            header: 'Status',
+            header: () => i18n.t('Status'),
             cell: ({ row }) => (
                 <Badge variant={userStatuses[row.original.status].variant}>
-                    {userStatuses[row.original.status].label}
+                    {i18n.t(userStatuses[row.original.status].label)}
                 </Badge>
             ),
             meta: { title: 'Status' },
         }),
         column.display({
             id: 'actions',
-            header: () => <span className="sr-only">Actions</span>,
+            header: () => <span className="sr-only">{i18n.t('Actions')}</span>,
             enableHiding: false,
             meta: { className: 'w-12' },
             cell: ({ row }) =>
                 row.original.id !== currentUserId && (
                     <DataTableRowActions
-                        label={`Actions for ${row.original.name}`}
+                        label={i18n.t('Actions for {{name}}', {
+                            name: row.original.name,
+                        })}
                     >
                         <DropdownMenuItem
                             onClick={() => onAction('edit', row.original)}
                         >
                             <Pencil />
-                            Edit
+                            {i18n.t('Edit')}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                             onClick={() => onAction('regenerate', row.original)}
@@ -96,12 +100,12 @@ function userColumns(
                             {row.original.status === 'deactivated' ? (
                                 <>
                                     <UserCheck />
-                                    Reactivate
+                                    {i18n.t('Reactivate')}
                                 </>
                             ) : (
                                 <>
                                     <Link2 />
-                                    Regenerate link
+                                    {i18n.t('Regenerate link')}
                                 </>
                             )}
                         </DropdownMenuItem>
@@ -114,7 +118,7 @@ function userColumns(
                                 }
                             >
                                 <UserX />
-                                Deactivate
+                                {i18n.t('Deactivate')}
                             </DropdownMenuItem>
                         )}
                         <DropdownMenuItem
@@ -122,7 +126,7 @@ function userColumns(
                             onClick={() => onAction('delete', row.original)}
                         >
                             <Trash2 />
-                            Delete
+                            {i18n.t('Delete')}
                         </DropdownMenuItem>
                     </DataTableRowActions>
                 ),
@@ -131,6 +135,7 @@ function userColumns(
 }
 
 export default function UsersIndex({ users, query, roles }: Props) {
+    const { t } = useTranslation();
     const { auth } = usePage().props;
     const [activationLink, setActivationLink] = useState<ActivationLink | null>(
         null,
@@ -173,7 +178,7 @@ export default function UsersIndex({ users, query, roles }: Props) {
 
     return (
         <>
-            <Head title="Users" />
+            <Head title={t('Users')} />
 
             <div className="flex flex-col p-4">
                 <Heading

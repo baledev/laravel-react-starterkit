@@ -3,6 +3,7 @@ import { DataTablePageSize } from '@/components/data-table/data-table-page-size'
 import { Button } from '@/components/ui/button';
 import type { DataTableControls } from '@/hooks/use-data-table-query';
 import type { SimplePaginated } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 /** Previous and next only, for results from Laravel's `simplePaginate()`. */
 export function DataTableSimplePagination({
@@ -14,6 +15,7 @@ export function DataTableSimplePagination({
     controls: DataTableControls;
     selectedCount?: number;
 }) {
+    const { t } = useTranslation();
     const { query, setPage, setPerPage } = controls;
     const page = paginator.current_page;
 
@@ -21,8 +23,8 @@ export function DataTableSimplePagination({
         <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
                 {selectedCount > 0
-                    ? `${selectedCount} row(s) selected.`
-                    : `Page ${page}`}
+                    ? t('{{count}} row(s) selected.', { count: selectedCount })
+                    : t('Page {{page}}', { page })}
             </p>
             <div className="flex flex-wrap items-center gap-4 lg:gap-8">
                 <DataTablePageSize
@@ -31,7 +33,7 @@ export function DataTableSimplePagination({
                     onChange={setPerPage}
                 />
                 <nav
-                    aria-label="Pagination"
+                    aria-label={t('Pagination')}
                     className="flex items-center gap-2"
                 >
                     <Button
@@ -41,7 +43,7 @@ export function DataTableSimplePagination({
                         onClick={() => setPage(page - 1)}
                     >
                         <ChevronLeft />
-                        Previous
+                        {t('Previous')}
                     </Button>
                     <Button
                         variant="outline"
@@ -49,7 +51,7 @@ export function DataTableSimplePagination({
                         disabled={paginator.next_page_url === null}
                         onClick={() => setPage(page + 1)}
                     >
-                        Next
+                        {t('Next')}
                         <ChevronRight />
                     </Button>
                 </nav>

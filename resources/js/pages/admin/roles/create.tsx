@@ -4,15 +4,17 @@ import Heading from '@/components/heading';
 import RoleForm from '@/components/role-form';
 import { create, index } from '@/routes/admin/roles';
 import type { PermissionOption } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 export default function CreateRole({
     permissions,
 }: {
     permissions: PermissionOption[];
 }) {
+    const { t } = useTranslation();
     return (
         <>
-            <Head title="Add role" />
+            <Head title={t('Add role')} />
 
             <div className="flex flex-col p-4">
                 <Heading

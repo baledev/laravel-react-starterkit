@@ -8,8 +8,10 @@ import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import i18n from '@/i18n';
 import { create, edit, index } from '@/routes/admin/roles';
 import type { DataTableQuery, ListedRole, Paginated } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     roles: Paginated<ListedRole>;
@@ -30,7 +32,7 @@ const columns = column.columns([
         enableHiding: false,
     }),
     column.accessor('permissions', {
-        header: 'Permissions',
+        header: () => i18n.t('Permissions'),
         cell: ({ row }) =>
             row.original.permissions.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
@@ -56,16 +58,20 @@ const columns = column.columns([
     }),
     column.display({
         id: 'actions',
-        header: () => <span className="sr-only">Actions</span>,
+        header: () => <span className="sr-only">{i18n.t('Actions')}</span>,
         enableHiding: false,
         meta: { className: 'w-12' },
         cell: ({ row }) => (
-            <DataTableRowActions label={`Actions for ${row.original.name}`}>
+            <DataTableRowActions
+                label={i18n.t('Actions for {{name}}', {
+                    name: row.original.name,
+                })}
+            >
                 <DropdownMenuItem
                     render={<Link href={edit(row.original.id)} />}
                 >
                     <Pencil />
-                    Edit
+                    {i18n.t('Edit')}
                 </DropdownMenuItem>
             </DataTableRowActions>
         ),
@@ -73,9 +79,10 @@ const columns = column.columns([
 ]);
 
 export default function RolesIndex({ roles, query }: Props) {
+    const { t } = useTranslation();
     return (
         <>
-            <Head title="Roles" />
+            <Head title={t('Roles')} />
 
             <div className="flex flex-col p-4">
                 <Heading
@@ -95,7 +102,7 @@ export default function RolesIndex({ roles, query }: Props) {
                             render={<Link href={create()} />}
                         >
                             <Plus />
-                            Add role
+                            {t('Add role')}
                         </Button>
                     }
                 />

@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
 import type { ActivationLink } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 export default function CreateUserSheet({
     roles,
@@ -33,20 +34,22 @@ export default function CreateUserSheet({
     roles: string[];
     onCreated: (link: ActivationLink | null) => void;
 }) {
+    const { t } = useTranslation();
     const [open, setOpen] = useState(false);
 
     return (
         <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button size="sm" />}>
                 <Plus />
-                Add user
+                {t('Add user')}
             </SheetTrigger>
             <SheetContent>
                 <SheetHeader>
-                    <SheetTitle>Add user</SheetTitle>
+                    <SheetTitle>{t('Add user')}</SheetTitle>
                     <SheetDescription>
-                        Register an account, then send its activation link to
-                        the user.
+                        {t(
+                            'Register an account, then send its activation link to the user.',
+                        )}
                     </SheetDescription>
                 </SheetHeader>
 
@@ -63,19 +66,21 @@ export default function CreateUserSheet({
                         <>
                             <div className="grid flex-1 auto-rows-min gap-6 overflow-y-auto px-4">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="name">Name</Label>
+                                    <Label htmlFor="name">{t('Name')}</Label>
                                     <Input
                                         id="name"
                                         name="name"
                                         required
                                         autoComplete="off"
-                                        placeholder="Full name"
+                                        placeholder={t('Full name')}
                                     />
                                     <InputError message={errors.name} />
                                 </div>
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="email">Email address</Label>
+                                    <Label htmlFor="email">
+                                        {t('Email address')}
+                                    </Label>
                                     <Input
                                         id="email"
                                         type="email"
@@ -88,13 +93,15 @@ export default function CreateUserSheet({
                                 </div>
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="role">Role</Label>
+                                    <Label htmlFor="role">{t('Role')}</Label>
                                     <Select name="role" required>
                                         <SelectTrigger
                                             id="role"
                                             className="w-full capitalize"
                                         >
-                                            <SelectValue placeholder="Select role" />
+                                            <SelectValue
+                                                placeholder={t('Select role')}
+                                            />
                                         </SelectTrigger>
                                         <SelectContent>
                                             {roles.map((role) => (
@@ -119,12 +126,12 @@ export default function CreateUserSheet({
                                     data-test="invite-user-button"
                                 >
                                     {processing && <Spinner />}
-                                    Generate link
+                                    {t('Generate link')}
                                 </Button>
                                 <SheetClose
                                     render={<Button variant="outline" />}
                                 >
-                                    Cancel
+                                    {t('Cancel')}
                                 </SheetClose>
                             </SheetFooter>
                         </>

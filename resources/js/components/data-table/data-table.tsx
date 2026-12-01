@@ -36,6 +36,7 @@ import type {
     Paginated,
     SimplePaginated,
 } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 const ariaSort = { asc: 'ascending', desc: 'descending' } as const;
 
@@ -69,6 +70,7 @@ export function DataTable<TData extends { id: number | string }>({
     ) => ReactNode;
     emptyMessage?: string;
 }) {
+    const { t } = useTranslation();
     const controls = useDataTableQuery(serverQuery, paginator.current_page);
     const { query } = controls;
 
@@ -230,12 +232,13 @@ export function DataTable<TData extends { id: number | string }>({
                                                 )}
                                             </EmptyMedia>
                                             <EmptyTitle>
-                                                {emptyMessage}
+                                                {t(emptyMessage)}
                                             </EmptyTitle>
                                             {isNarrowed && (
                                                 <EmptyDescription>
-                                                    Try another search or change
-                                                    the filters.
+                                                    {t(
+                                                        'Try another search or change the filters.',
+                                                    )}
                                                 </EmptyDescription>
                                             )}
                                         </EmptyHeader>

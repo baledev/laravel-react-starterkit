@@ -18,6 +18,7 @@ import {
     EmptyTitle,
 } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTranslation } from 'react-i18next';
 
 /**
  * A short list of records, such as the latest ones, with a link to all of them.
@@ -40,10 +41,11 @@ export function ListCard<TItem extends { id: number | string }>({
     children: (item: TItem) => ReactNode;
     emptyMessage?: string;
 }) {
+    const { t } = useTranslation();
     return (
         <Card>
             <CardHeader>
-                <CardTitle>{title}</CardTitle>
+                <CardTitle>{t(title)}</CardTitle>
                 {description && (
                     <CardDescription>{description}</CardDescription>
                 )}
@@ -55,7 +57,7 @@ export function ListCard<TItem extends { id: number | string }>({
                             nativeButton={false}
                             render={<Link href={href} />}
                         >
-                            View all
+                            {t('View all')}
                         </Button>
                     </CardAction>
                 )}
@@ -67,7 +69,7 @@ export function ListCard<TItem extends { id: number | string }>({
                             <EmptyMedia variant="icon">
                                 <Inbox />
                             </EmptyMedia>
-                            <EmptyTitle>{emptyMessage}</EmptyTitle>
+                            <EmptyTitle>{t(emptyMessage)}</EmptyTitle>
                         </EmptyHeader>
                     </Empty>
                 ) : (

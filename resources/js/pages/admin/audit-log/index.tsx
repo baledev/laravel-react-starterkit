@@ -2,7 +2,9 @@ import { Head } from '@inertiajs/react';
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import { createDataTableColumnHelper } from '@/components/data-table/features';
+import { DateTime } from '@/components/date-time';
 import Heading from '@/components/heading';
+import i18n from '@/i18n';
 import { index } from '@/routes/admin/audit-log';
 import type {
     AuditLogEntry,
@@ -10,6 +12,7 @@ import type {
     DataTableQuery,
     SimplePaginated,
 } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     logs: SimplePaginated<AuditLogEntry>;
@@ -26,17 +29,21 @@ const columns = column.columns([
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Time" />
         ),
-        cell: ({ row }) => new Date(row.original.createdAt).toLocaleString(),
+        cell: ({ row }) => <DateTime value={row.original.createdAt} />,
         enableSorting: true,
         enableHiding: false,
     }),
     column.accessor('actor', {
-        header: 'Actor',
+        header: () => i18n.t('Actor'),
         cell: ({ row }) => {
             const { actor } = row.original;
 
             if (!actor) {
-                return <span className="text-muted-foreground">System</span>;
+                return (
+                    <span className="text-muted-foreground">
+                        {i18n.t('System')}
+                    </span>
+                );
             }
 
             return (
@@ -49,11 +56,11 @@ const columns = column.columns([
         meta: { title: 'Actor' },
     }),
     column.accessor('event', {
-        header: 'Event',
+        header: () => i18n.t('Event'),
         enableHiding: false,
     }),
     column.accessor('subject', {
-        header: 'Affected record',
+        header: () => i18n.t('Affected record'),
         cell: ({ row }) => (
             <div>
                 <div>{row.original.subject.label}</div>
@@ -65,7 +72,7 @@ const columns = column.columns([
         meta: { title: 'Affected record' },
     }),
     column.accessor('changes', {
-        header: 'Changes',
+        header: () => i18n.t('Changes'),
         cell: ({ row }) =>
             row.original.changes.map((change) => (
                 <div
@@ -74,25 +81,26 @@ const columns = column.columns([
                 >
                     <span className="capitalize">{change.field}</span>:{' '}
                     <span className="text-muted-foreground">
-                        {change.old || 'none'}
+                        {change.old || i18n.t('none')}
                     </span>
                     {' → '}
-                    {change.new || 'none'}
+                    {change.new || i18n.t('none')}
                 </div>
             )),
         meta: { title: 'Changes' },
     }),
     column.accessor('ipAddress', {
-        header: 'IP address',
+        header: () => i18n.t('IP address'),
         cell: ({ row }) => row.original.ipAddress ?? '-',
         meta: { title: 'IP address' },
     }),
 ]);
 
 export default function AuditLogIndex({ logs, query, events }: Props) {
+    const { t } = useTranslation();
     return (
         <>
-            <Head title="Audit log" />
+            <Head title={t('Audit log')} />
 
             <div className="flex flex-col p-4">
                 <Heading

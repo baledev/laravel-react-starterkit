@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import type { ActivationLink, ManagedUser } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 const descriptions: Record<ManagedUser['status'], string> = {
     active: 'This resets the account. The current password, sessions, two-factor settings and passkeys stop working until the user activates the account again.',
@@ -29,6 +30,7 @@ export default function RegenerateLinkDialog({
     onClose: () => void;
     onGenerated: (link: ActivationLink | null) => void;
 }) {
+    const { t } = useTranslation();
     return (
         <Dialog
             open={user !== null}
@@ -43,11 +45,15 @@ export default function RegenerateLinkDialog({
                     <>
                         <DialogTitle>
                             {user.status === 'deactivated'
-                                ? `Reactivate ${user.name}?`
-                                : `Generate a new link for ${user.name}?`}
+                                ? t('Reactivate {{name}}?', {
+                                      name: user.name,
+                                  })
+                                : t('Generate a new link for {{name}}?', {
+                                      name: user.name,
+                                  })}
                         </DialogTitle>
                         <DialogDescription>
-                            {descriptions[user.status]}
+                            {t(descriptions[user.status])}
                         </DialogDescription>
 
                         <Form
@@ -63,11 +69,11 @@ export default function RegenerateLinkDialog({
                                     <DialogClose
                                         render={<Button variant="secondary" />}
                                     >
-                                        Cancel
+                                        {t('Cancel')}
                                     </DialogClose>
                                     <Button type="submit" disabled={processing}>
                                         {processing && <Spinner />}
-                                        Generate link
+                                        {t('Generate link')}
                                     </Button>
                                 </DialogFooter>
                             )}

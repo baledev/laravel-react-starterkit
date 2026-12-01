@@ -1,7 +1,9 @@
 import { Deferred, Head, Link, usePage } from '@inertiajs/react';
+import type { TFunction } from 'i18next';
 import { Clock, LayoutGrid, Link2Off, UserCheck, UserX } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { DateTime } from '@/components/date-time';
 import { ListCard, ListCardSkeleton } from '@/components/list-card';
 import { SectionCards, SectionCardsSkeleton } from '@/components/section-cards';
 import type { SectionCard } from '@/components/section-cards';
@@ -15,6 +17,8 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from '@/components/ui/empty';
+import { useFormatter } from '@/hooks/use-formatter';
+import type { Formatter } from '@/lib/format';
 import { userStatuses } from '@/lib/user-statuses';
 import { dashboard } from '@/routes';
 import { index as auditLogIndex } from '@/routes/admin/audit-log';
@@ -28,6 +32,7 @@ import type {
     UserStats,
     UserStatus,
 } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 /** Each prop is sent only to users who may see it, and arrives after the page. */
 type Props = {
@@ -44,15 +49,26 @@ const statusCards: Record<UserStatus, { title: string; icon: LucideIcon }> = {
     deactivated: { title: 'Access has been shut off', icon: UserX },
 };
 
-function userCards(stats: UserStats): SectionCard[] {
-    const accounts = stats.total === 1 ? 'account' : 'accounts';
+function userCards(
+    stats: UserStats,
+    t: TFunction,
+    { number }: Formatter,
+): SectionCard[] {
+    const description =
+        stats.total === 1
+            ? '{{count}} of {{total}} account'
+            : '{{count}} of {{total}} accounts';
 
     return (Object.keys(statusCards) as UserStatus[]).map((status) => ({
         ...statusCards[status],
+        title: t(statusCards[status].title),
         label: userStatuses[status].label,
-        value: stats[status].toLocaleString(),
+        value: number(stats[status]),
         badge: `${Math.round((stats[status] / Math.max(stats.total, 1)) * 100)}%`,
-        description: `${stats[status].toLocaleString()} of ${stats.total.toLocaleString()} ${accounts}`,
+        description: t(description, {
+            count: number(stats[status]),
+            total: number(stats.total),
+        }),
         href: usersIndex({ query: { filters: { status: [status] } } }),
     }));
 }
@@ -76,12 +92,9 @@ function ActivityRow({
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
                 {badge}
-                <time
-                    dateTime={createdAt}
-                    className="text-xs text-muted-foreground"
-                >
-                    {new Date(createdAt).toLocaleString()}
-                </time>
+                <span className="text-xs text-muted-foreground">
+                    <DateTime value={createdAt} />
+                </span>
             </div>
         </div>
     );
@@ -93,11 +106,13 @@ export default function Dashboard({
     failedSignIns,
     recentChanges,
 }: Props) {
+    const { t } = useTranslation();
     const { auth } = usePage().props;
+    const formatter = useFormatter();
 
     return (
         <>
-            <Head title="Dashboard" />
+            <Head title={t('Dashboard')} />
 
             <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:py-6 lg:px-6">
                 {auth.can.manageUsers && (
@@ -106,7 +121,9 @@ export default function Dashboard({
                         fallback={<SectionCardsSkeleton />}
                     >
                         {userStats && (
-                            <SectionCards cards={userCards(userStats)} />
+                            <SectionCards
+                                cards={userCards(userStats, t, formatter)}
+                            />
                         )}
                     </Deferred>
                 )}
@@ -120,14 +137,21 @@ export default function Dashboard({
                             {recentSignIns && (
                                 <ListCard
                                     title="Recent sign-ins"
-                                    description={`Failed attempts in the last 24 hours: ${failedSignIns?.toLocaleString()}`}
+                                    description={t(
+                                        'Failed attempts in the last 24 hours: {{count}}',
+                                        {
+                                            count: formatter.number(
+                                                failedSignIns ?? 0,
+                                            ),
+                                        },
+                                    )}
                                     href={signInsIndex()}
                                     items={recentSignIns}
                                     emptyMessage="No sign-ins yet."
                                 >
                                     {(signIn) => (
                                         <ActivityRow
-                                            title={signIn.email ?? 'Unknown'}
+                                            title={signIn.email ?? t('Unknown')}
                                             description={signIn.method}
                                             createdAt={signIn.createdAt}
                                             badge={
@@ -139,8 +163,8 @@ export default function Dashboard({
                                                     }
                                                 >
                                                     {signIn.successful
-                                                        ? 'Successful'
-                                                        : 'Failed'}
+                                                        ? t('Successful')
+                                                        : t('Failed')}
                                                 </Badge>
                                             }
                                         />
@@ -156,7 +180,9 @@ export default function Dashboard({
                             {recentChanges && (
                                 <ListCard
                                     title="Recent changes"
-                                    description="Changes to accounts and roles"
+                                    description={t(
+                                        'Changes to accounts and roles',
+                                    )}
                                     href={auditLogIndex()}
                                     items={recentChanges}
                                     emptyMessage="No changes yet."
@@ -164,7 +190,15 @@ export default function Dashboard({
                                     {(change) => (
                                         <ActivityRow
                                             title={change.event}
-                                            description={`${change.subject} · by ${change.actor ?? 'System'}`}
+                                            description={t(
+                                                '{{subject}} · by {{actor}}',
+                                                {
+                                                    subject: change.subject,
+                                                    actor:
+                                                        change.actor ??
+                                                        t('System'),
+                                                },
+                                            )}
                                             createdAt={change.createdAt}
                                         />
                                     )}
@@ -180,11 +214,15 @@ export default function Dashboard({
                             <EmptyMedia variant="icon">
                                 <LayoutGrid />
                             </EmptyMedia>
-                            <EmptyTitle>Welcome, {auth.user.name}</EmptyTitle>
+                            <EmptyTitle>
+                                {t('Welcome, {{name}}', {
+                                    name: auth.user.name,
+                                })}
+                            </EmptyTitle>
                             <EmptyDescription>
-                                There is nothing to show here yet. In the
-                                meantime, check your profile and secure your
-                                account.
+                                {t(
+                                    'There is nothing to show here yet. In the meantime, check your profile and secure your account.',
+                                )}
                             </EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent className="flex-row justify-center">
@@ -192,14 +230,14 @@ export default function Dashboard({
                                 nativeButton={false}
                                 render={<Link href={editProfile()} />}
                             >
-                                Edit profile
+                                {t('Edit profile')}
                             </Button>
                             <Button
                                 variant="outline"
                                 nativeButton={false}
                                 render={<Link href={editSecurity()} />}
                             >
-                                Security settings
+                                {t('Security settings')}
                             </Button>
                         </EmptyContent>
                     </Empty>

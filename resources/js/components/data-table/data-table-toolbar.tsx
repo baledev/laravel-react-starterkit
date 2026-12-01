@@ -8,6 +8,7 @@ import type { DataTableFeatures } from '@/components/data-table/features';
 import { Button } from '@/components/ui/button';
 import type { DataTableControls } from '@/hooks/use-data-table-query';
 import type { DataTableFilter } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 export function DataTableToolbar<TData extends RowData>({
     table,
@@ -22,6 +23,7 @@ export function DataTableToolbar<TData extends RowData>({
     filters?: DataTableFilter[];
     actions?: ReactNode;
 }) {
+    const { t } = useTranslation();
     const { query, setSearch, setFilter, reset } = controls;
     const isFiltered =
         query.search !== '' ||
@@ -48,7 +50,7 @@ export function DataTableToolbar<TData extends RowData>({
                 ))}
                 {isFiltered && (
                     <Button variant="ghost" size="sm" onClick={reset}>
-                        Reset
+                        {t('Reset')}
                         <X />
                     </Button>
                 )}

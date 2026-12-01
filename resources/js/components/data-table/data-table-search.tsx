@@ -5,6 +5,7 @@ import {
     InputGroupAddon,
     InputGroupInput,
 } from '@/components/ui/input-group';
+import { useTranslation } from 'react-i18next';
 
 const debounceMilliseconds = 300;
 
@@ -18,6 +19,7 @@ export function DataTableSearch({
     onChange: (value: string) => void;
     placeholder: string;
 }) {
+    const { t } = useTranslation();
     const [draft, setDraft] = useState(value);
     const [previousValue, setPreviousValue] = useState(value);
 
@@ -52,8 +54,8 @@ export function DataTableSearch({
                 type="search"
                 value={draft}
                 maxLength={100}
-                placeholder={placeholder}
-                aria-label={placeholder}
+                placeholder={t(placeholder)}
+                aria-label={t(placeholder)}
                 onChange={(event) => setDraft(event.target.value)}
             />
         </InputGroup>

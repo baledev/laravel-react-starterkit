@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { useLayoutEffect } from 'react';
 import { Construction, FileQuestion, Lock, ServerCrash } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,7 +10,9 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from '@/components/ui/empty';
+import { syncTranslations } from '@/i18n';
 import { dashboard } from '@/routes';
+import { useTranslation } from 'react-i18next';
 
 const errors = {
     403: {
@@ -40,7 +43,26 @@ const errors = {
  * Rendered by the exception handler, possibly without shared props.
  */
 export default function ErrorPage({ status }: { status: keyof typeof errors }) {
-    const { icon: Icon, title, description } = errors[status];
+    const { t } = useTranslation();
+    const {
+        icon: Icon,
+        title: titleKey,
+        description: descriptionKey,
+    } = errors[status];
+    // The shared props are missing when the error happens before the middleware.
+    const { locale, translations } = usePage<{
+        locale?: string;
+        translations?: Record<string, string>;
+    }>().props;
+
+    useLayoutEffect(() => {
+        if (locale && translations) {
+            syncTranslations(locale, translations);
+        }
+    }, [locale, translations]);
+
+    const title = t(titleKey);
+    const description = t(descriptionKey);
 
     return (
         <>
@@ -64,7 +86,7 @@ export default function ErrorPage({ status }: { status: keyof typeof errors }) {
                             nativeButton={false}
                             render={<Link href={dashboard()} />}
                         >
-                            Back to dashboard
+                            {t('Back to dashboard')}
                         </Button>
                     </EmptyContent>
                 </Empty>

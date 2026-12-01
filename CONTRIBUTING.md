@@ -47,6 +47,11 @@ Do not run `php artisan app:init` in a clone you want to contribute from: it ren
 3. Run `composer ci:check`. It must pass; CI runs the same command.
 4. Describe what changed and why, and link the issue it resolves. Add screenshots for interface changes.
 
+## Changelog and releases
+
+- Add a line under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for every change a derived project would notice, and mark it **Upgrade** when it needs a manual step.
+- Maintainers release by moving the `[Unreleased]` entries under a new version heading with its date, then tagging that commit `vMAJOR.MINOR.PATCH` and creating a GitHub release from the tag.
+
 ## License
 
 Your contributions are released under the [MIT License](LICENSE).

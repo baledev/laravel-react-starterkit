@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Process;
 
 $files = [
     '.env.example', '.github/workflows/tests.yml', 'composer.json', 'phpunit.xml', 'README.md', 'LICENSE',
-    'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md', '.github/PULL_REQUEST_TEMPLATE.md',
+    'CHANGELOG.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md', '.github/PULL_REQUEST_TEMPLATE.md',
     '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/ISSUE_TEMPLATE/config.yml',
 ];
 

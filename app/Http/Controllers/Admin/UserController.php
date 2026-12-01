@@ -5,27 +5,36 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Invitations\GenerateActivationLink;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Requests\Admin\UserIndexRequest;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
-use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
     /**
-     * Show the user accounts and the invitation form.
+     * Show the user accounts.
      */
-    public function index(): Response
+    public function index(UserIndexRequest $request): Response
     {
+        $search = $request->search();
+        $roles = $request->selected('role');
+        $statuses = $request->selected('status');
+
         return Inertia::render('admin/users/index', [
             'users' => User::query()
                 ->with('roles:id,name')
-                ->orderBy('name')
+                ->when($search !== '', fn (Builder $query) => $query->whereAny(['name', 'email'], 'ilike', $request->searchPattern()))
+                ->when($roles !== [], fn (Builder $query) => $query->whereHas('roles', fn (Builder $query) => $query->whereIn('name', $roles)))
+                ->when($statuses !== [], fn (Builder $query) => $query->withActivationStatus($statuses))
+                ->orderBy($request->sortColumn(), $request->sortDirection())
                 ->orderBy('id')
-                ->paginate(25)
+                ->paginate($request->perPage())
+                ->withQueryString()
                 ->through(fn (User $user): array => [
                     'id' => $user->id,
                     'name' => $user->name,
@@ -33,7 +42,8 @@ class UserController extends Controller
                     'roles' => $user->roles->pluck('name')->all(),
                     'status' => $user->activationStatus(),
                 ]),
-            'roles' => Role::query()->where('guard_name', 'web')->orderBy('name')->pluck('name'),
+            'query' => $request->tableState(),
+            'roles' => $request->roleNames(),
         ]);
     }
 
@@ -62,6 +72,7 @@ class UserController extends Controller
             'toast' => ['type' => 'success', 'message' => __('User created.')],
         ]);
 
-        return to_route('admin.users.index');
+        // Back to the list as it was, keeping its search, filters and page.
+        return back();
     }
 }

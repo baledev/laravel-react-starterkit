@@ -74,6 +74,32 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
+     * Limit the query to accounts in any of the given activation states.
+     * Keep in step with activationStatus().
+     *
+     * @param  Builder<User>  $query
+     * @param  list<string>  $statuses
+     */
+    #[Scope]
+    protected function withActivationStatus(Builder $query, array $statuses): void
+    {
+        $query->where(function (Builder $query) use ($statuses): void {
+            foreach ($statuses as $status) {
+                $query->orWhere(function (Builder $query) use ($status): void {
+                    match ($status) {
+                        'active' => $query->where('is_active', true),
+                        'pending' => $query->where('is_active', false)->where('token_expires_at', '>', now()),
+                        'expired' => $query->where('is_active', false)->where(fn (Builder $query) => $query
+                            ->whereNull('token_expires_at')
+                            ->orWhere('token_expires_at', '<=', now())),
+                        default => $query->whereRaw('false'),
+                    };
+                });
+            }
+        });
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

@@ -70,7 +70,7 @@ it('creates a pending account and builds the link from the host the admin is usi
     $this->freezeSecond();
     config(['invitation.expires_in_hours' => 3]);
 
-    $response = $this->actingAs(adminUser())->post("{$host}/admin/users", [
+    $response = $this->actingAs(adminUser())->from("{$host}/admin/users")->post("{$host}/admin/users", [
         'name' => 'Budi Santoso',
         'email' => 'Budi@Example.com',
         'role' => 'staff',

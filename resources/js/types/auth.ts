@@ -39,3 +39,11 @@ export type TwoFactorSetupData = {
 export type TwoFactorSecretKey = {
     secretKey: string;
 };
+
+export type ManagedUser = {
+    id: number;
+    name: string;
+    email: string;
+    roles: string[];
+    status: 'active' | 'pending' | 'expired';
+};

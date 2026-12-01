@@ -40,12 +40,14 @@ export type TwoFactorSecretKey = {
     secretKey: string;
 };
 
+export type UserStatus = 'active' | 'pending' | 'expired' | 'deactivated';
+
 export type ManagedUser = {
     id: number;
     name: string;
     email: string;
     roles: string[];
-    status: 'active' | 'pending' | 'expired' | 'deactivated';
+    status: UserStatus;
 };
 
 export type ManagedRole = {

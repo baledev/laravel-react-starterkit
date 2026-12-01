@@ -1,26 +1,210 @@
-import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { Deferred, Head, Link, usePage } from '@inertiajs/react';
+import { LayoutGrid } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ListCard, ListCardSkeleton } from '@/components/list-card';
+import { SectionCards, SectionCardsSkeleton } from '@/components/section-cards';
+import type { SectionCard } from '@/components/section-cards';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Empty,
+    EmptyContent,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from '@/components/ui/empty';
+import { userStatuses } from '@/lib/user-statuses';
 import { dashboard } from '@/routes';
+import { index as auditLogIndex } from '@/routes/admin/audit-log';
+import { index as signInsIndex } from '@/routes/admin/sign-ins';
+import { index as usersIndex } from '@/routes/admin/users';
+import { edit as editProfile } from '@/routes/profile';
+import { edit as editSecurity } from '@/routes/security';
+import type {
+    RecentChange,
+    RecentSignIn,
+    UserStats,
+    UserStatus,
+} from '@/types';
 
-export default function Dashboard() {
+/** Each prop is sent only to users who may see it, and arrives after the page. */
+type Props = {
+    userStats?: UserStats;
+    recentSignIns?: RecentSignIn[];
+    failedSignIns?: number;
+    recentChanges?: RecentChange[];
+};
+
+const statusDescriptions: Record<UserStatus, string> = {
+    active: 'Can sign in',
+    pending: 'Waiting to be activated',
+    expired: 'Needs a new activation link',
+    deactivated: 'Access has been shut off',
+};
+
+function userCards(stats: UserStats): SectionCard[] {
+    const accounts = stats.total === 1 ? 'account' : 'accounts';
+
+    return (Object.keys(statusDescriptions) as UserStatus[]).map((status) => ({
+        label: userStatuses[status].label,
+        value: stats[status].toLocaleString(),
+        badge: {
+            label: `${Math.round((stats[status] / Math.max(stats.total, 1)) * 100)}%`,
+        },
+        title: `Of ${stats.total.toLocaleString()} ${accounts}`,
+        description: statusDescriptions[status],
+        href: usersIndex({ query: { filters: { status: [status] } } }),
+    }));
+}
+
+function ActivityRow({
+    title,
+    description,
+    createdAt,
+    badge,
+}: {
+    title: string;
+    description: string;
+    createdAt: string;
+    badge?: ReactNode;
+}) {
+    return (
+        <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+                <p className="truncate font-medium">{title}</p>
+                <p className="truncate text-muted-foreground">{description}</p>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+                {badge}
+                <time
+                    dateTime={createdAt}
+                    className="text-xs text-muted-foreground"
+                >
+                    {new Date(createdAt).toLocaleString()}
+                </time>
+            </div>
+        </div>
+    );
+}
+
+export default function Dashboard({
+    userStats,
+    recentSignIns,
+    failedSignIns,
+    recentChanges,
+}: Props) {
+    const { auth } = usePage().props;
+
     return (
         <>
             <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+
+            <div className="@container/main flex flex-1 flex-col gap-4 p-4">
+                {auth.can.manageUsers && (
+                    <Deferred
+                        data="userStats"
+                        fallback={<SectionCardsSkeleton />}
+                    >
+                        {userStats && (
+                            <SectionCards cards={userCards(userStats)} />
+                        )}
+                    </Deferred>
+                )}
+
+                {auth.can.viewAuditLog && (
+                    <div className="grid items-start gap-4 @3xl/main:grid-cols-2">
+                        <Deferred
+                            data={['recentSignIns', 'failedSignIns']}
+                            fallback={<ListCardSkeleton />}
+                        >
+                            {recentSignIns && (
+                                <ListCard
+                                    title="Recent sign-ins"
+                                    description={`Failed attempts in the last 24 hours: ${failedSignIns?.toLocaleString()}`}
+                                    href={signInsIndex()}
+                                    items={recentSignIns}
+                                    emptyMessage="No sign-ins yet."
+                                >
+                                    {(signIn) => (
+                                        <ActivityRow
+                                            title={signIn.email ?? 'Unknown'}
+                                            description={signIn.method}
+                                            createdAt={signIn.createdAt}
+                                            badge={
+                                                <Badge
+                                                    variant={
+                                                        signIn.successful
+                                                            ? 'secondary'
+                                                            : 'destructive'
+                                                    }
+                                                >
+                                                    {signIn.successful
+                                                        ? 'Successful'
+                                                        : 'Failed'}
+                                                </Badge>
+                                            }
+                                        />
+                                    )}
+                                </ListCard>
+                            )}
+                        </Deferred>
+
+                        <Deferred
+                            data="recentChanges"
+                            fallback={<ListCardSkeleton />}
+                        >
+                            {recentChanges && (
+                                <ListCard
+                                    title="Recent changes"
+                                    description="Changes to accounts and roles"
+                                    href={auditLogIndex()}
+                                    items={recentChanges}
+                                    emptyMessage="No changes yet."
+                                >
+                                    {(change) => (
+                                        <ActivityRow
+                                            title={change.event}
+                                            description={`${change.subject} · by ${change.actor ?? 'System'}`}
+                                            createdAt={change.createdAt}
+                                        />
+                                    )}
+                                </ListCard>
+                            )}
+                        </Deferred>
                     </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                </div>
-                <div className="relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                </div>
+                )}
+
+                {!auth.can.manageUsers && !auth.can.viewAuditLog && (
+                    <Empty>
+                        <EmptyHeader>
+                            <EmptyMedia variant="icon">
+                                <LayoutGrid />
+                            </EmptyMedia>
+                            <EmptyTitle>Welcome, {auth.user.name}</EmptyTitle>
+                            <EmptyDescription>
+                                There is nothing to show here yet. In the
+                                meantime, check your profile and secure your
+                                account.
+                            </EmptyDescription>
+                        </EmptyHeader>
+                        <EmptyContent className="flex-row justify-center">
+                            <Button
+                                nativeButton={false}
+                                render={<Link href={editProfile()} />}
+                            >
+                                Edit profile
+                            </Button>
+                            <Button
+                                variant="outline"
+                                nativeButton={false}
+                                render={<Link href={editSecurity()} />}
+                            >
+                                Security settings
+                            </Button>
+                        </EmptyContent>
+                    </Empty>
+                )}
             </div>
         </>
     );

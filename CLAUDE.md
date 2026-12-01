@@ -107,6 +107,10 @@ The frontend only learns what the user may do from `auth.can.*`; `auth.user` is 
 - Empty states use the `Empty` component from `components/ui/empty`; `DataTable` already renders one when there are no rows.
 - UI text is in English. Commit messages are conventional commits written in Indonesian.
 
+### Dashboard
+
+`DashboardController` adds a prop only when the user has the permission to see its data, and defers it with `Inertia::defer`, grouped by section. `pages/dashboard.tsx` shows each section behind the matching `auth.can.*`, with a skeleton as the `Deferred` fallback, and a welcome state when the user may see none. Build sections from `SectionCards` (headline figures, inside an `@container/main` element) and `ListCard` (a few records with a link to their index page).
+
 ### Index pages use the data table
 
 Every index page that lists records uses `DataTable` from `resources/js/components/data-table` (modelled on https://ui.shadcn.com/examples/tasks, on TanStack Table v9). Do not hand-write `<table>` markup, pagination links or filter controls. Extend these components when something is missing. Reference: `pages/admin/users/index.tsx`, `UserController@index`, `UserIndexRequest`, `tests/Feature/Admin/UserIndexTest.php`.

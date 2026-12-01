@@ -17,6 +17,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import { userStatuses } from '@/lib/user-statuses';
 import { index } from '@/routes/admin/users';
 import type {
     ActivationLink,
@@ -31,13 +32,6 @@ type Props = {
     query: DataTableQuery;
     roles: string[];
 };
-
-const statuses = {
-    active: { label: 'Active', variant: 'default' },
-    pending: { label: 'Pending', variant: 'secondary' },
-    expired: { label: 'Link expired', variant: 'destructive' },
-    deactivated: { label: 'Deactivated', variant: 'outline' },
-} as const;
 
 const column = createDataTableColumnHelper<ManagedUser>();
 
@@ -74,8 +68,8 @@ function userColumns(
         column.accessor('status', {
             header: 'Status',
             cell: ({ row }) => (
-                <Badge variant={statuses[row.original.status].variant}>
-                    {statuses[row.original.status].label}
+                <Badge variant={userStatuses[row.original.status].variant}>
+                    {userStatuses[row.original.status].label}
                 </Badge>
             ),
             meta: { title: 'Status' },
@@ -170,7 +164,7 @@ export default function UsersIndex({ users, query, roles }: Props) {
         {
             key: 'status',
             title: 'Status',
-            options: Object.entries(statuses).map(([value, { label }]) => ({
+            options: Object.entries(userStatuses).map(([value, { label }]) => ({
                 value,
                 label,
             })),

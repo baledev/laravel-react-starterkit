@@ -80,6 +80,18 @@ Roles and their permissions are managed at `/admin/roles` (`manage-roles`), so t
 
 The frontend only learns what the user may do from `auth.can.*`; `auth.user` is deliberately sent without relations.
 
+### Audit log and sign-in history
+
+`audit_logs` holds changes to accounts, roles and permissions, and `sign_ins` successful and failed sign-ins. Both are shown at `/admin/audit-log` and `/admin/sign-ins` (`view-audit-log`). It is our own implementation, without a package.
+
+- `Actions/Audit/RecordAuditLog` writes a change. Creating, renaming and deleting a `User` or `Role` is recorded by its observer, and role and permission changes by the `RecordsAccessChanges` concern, so the model methods that the last administrator checks rely on are also what gets recorded. Query builder writes, `roles()->detach()` and changes from the role's or permission's side leave no trace.
+- Anything else is recorded by the code that means it: add an `AuditEvent` case with its `label()` and call the action there, inside the same transaction as the change. Two-factor and passkey changes are picked up from their events in `Listeners/RecordAccountSecurityChanges`. A new kind of credential needs its own events.
+- Never put secrets in `changes`.
+- Outside an HTTP request (console, seeders, queued jobs) a change has no actor and no IP address.
+- Sign-ins come from auth events (`Listeners/RecordSignIns`), except a rejected passkey, which is recorded in `bootstrap/app.php`. Attempts stopped by rate limiting are not recorded. A new way of signing in needs a `SignInMethod` case.
+- Neither table has a foreign key to users, unlike other history: accounts stay deletable, so records keep a copy of the actor, subject and email address.
+- Records are pruned by the scheduled `model:prune` after the periods in `config/audit.php`.
+
 ### Routing and frontend
 
 - `routes/web.php` requires `settings.php` and `admin.php`. Fortify registers the auth routes itself; its Inertia views are mapped in `FortifyServiceProvider`.

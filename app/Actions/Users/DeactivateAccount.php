@@ -2,13 +2,18 @@
 
 namespace App\Actions\Users;
 
+use App\Actions\Audit\RecordAuditLog;
+use App\Enums\AuditEvent;
 use App\Exceptions\LastAdministratorException;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 class DeactivateAccount
 {
-    public function __construct(private RevokeCredentials $revokeCredentials) {}
+    public function __construct(
+        private RevokeCredentials $revokeCredentials,
+        private RecordAuditLog $recordAuditLog,
+    ) {}
 
     /**
      * Shut an account out until an administrator generates a new activation link.
@@ -36,6 +41,7 @@ class DeactivateAccount
             ])->save();
 
             $this->revokeCredentials->handle($account);
+            $this->recordAuditLog->handle(AuditEvent::UserDeactivated, $account);
         });
     }
 }

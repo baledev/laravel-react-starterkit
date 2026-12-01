@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivationLinkController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\DeactivationController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SignInController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,5 +46,10 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::put('roles/{role}', [RoleController::class, 'update'])
             ->middleware('throttle:30,1')
             ->name('roles.update');
+    });
+
+    Route::middleware('can:view-audit-log')->group(function () {
+        Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
+        Route::get('sign-ins', [SignInController::class, 'index'])->name('sign-ins.index');
     });
 });

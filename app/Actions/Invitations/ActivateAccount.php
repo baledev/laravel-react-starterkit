@@ -2,11 +2,15 @@
 
 namespace App\Actions\Invitations;
 
+use App\Actions\Audit\RecordAuditLog;
+use App\Enums\AuditEvent;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 class ActivateAccount
 {
+    public function __construct(private RecordAuditLog $recordAuditLog) {}
+
     /**
      * Activate the account that owns the token and consume the token.
      *
@@ -25,6 +29,11 @@ class ActivateAccount
                 'activation_token' => null,
                 'token_expires_at' => null,
             ])->save();
+
+            if ($user !== null) {
+                // Nobody is signed in yet: the owner of the link is the actor.
+                $this->recordAuditLog->handle(AuditEvent::UserActivated, $user, actor: $user);
+            }
 
             return $user;
         });

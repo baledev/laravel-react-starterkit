@@ -2,4 +2,5 @@
 export type Can = {
     manageUsers: boolean;
     manageRoles: boolean;
+    viewAuditLog: boolean;
 };

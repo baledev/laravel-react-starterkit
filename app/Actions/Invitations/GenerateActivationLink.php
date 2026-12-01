@@ -2,7 +2,9 @@
 
 namespace App\Actions\Invitations;
 
+use App\Actions\Audit\RecordAuditLog;
 use App\Actions\Users\RevokeCredentials;
+use App\Enums\AuditEvent;
 use App\Exceptions\LastAdministratorException;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -11,7 +13,10 @@ use Illuminate\Support\Str;
 
 class GenerateActivationLink
 {
-    public function __construct(private RevokeCredentials $revokeCredentials) {}
+    public function __construct(
+        private RevokeCredentials $revokeCredentials,
+        private RecordAuditLog $recordAuditLog,
+    ) {}
 
     /**
      * Put the account into the pending state and create a new activation link.
@@ -46,6 +51,7 @@ class GenerateActivationLink
             $isRecovery ? $user->saveWithoutAdministratorCheck() : $user->save();
 
             $this->revokeCredentials->handle($user);
+            $this->recordAuditLog->handle(AuditEvent::ActivationLinkGenerated, $user);
         });
 
         return [

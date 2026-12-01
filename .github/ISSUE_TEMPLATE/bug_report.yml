@@ -1,0 +1,25 @@
+name: Bug report
+description: Something in the starter kit does not work
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Do not report security problems here. Follow the security policy instead.
+  - type: textarea
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got instead. Include error messages.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Environment
+      description: Operating system, PHP, Node.js and PostgreSQL versions.
+    validations:
+      required: true

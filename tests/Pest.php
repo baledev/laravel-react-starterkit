@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Permission;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -32,3 +33,26 @@ pest()->extend(TestCase::class)
 expect()->extend('toBeOne', function () {
     return $this->toBe(1);
 });
+
+/*
+|--------------------------------------------------------------------------
+| Functions
+|--------------------------------------------------------------------------
+|
+| Helpers shared by several test files.
+|
+*/
+
+/**
+ * Get the name of every permission, sorted. Tests use this instead of a written
+ * list, so that they keep passing when a permission is added.
+ *
+ * @return list<string>
+ */
+function allPermissionNames(): array
+{
+    $names = array_column(Permission::cases(), 'value');
+    sort($names);
+
+    return $names;
+}

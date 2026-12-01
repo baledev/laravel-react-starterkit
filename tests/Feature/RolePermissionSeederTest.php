@@ -19,7 +19,7 @@ it('creates every permission and the starting roles', function () {
 
     expect(PermissionModel::pluck('name')->all())->toEqualCanonicalizing(array_column(Permission::cases(), 'value'))
         ->and(Role::pluck('name')->all())->toEqualCanonicalizing(['admin', 'staff'])
-        ->and(seededPermissionsOf('admin'))->toBe(['manage-roles', 'manage-users', 'view-audit-log'])
+        ->and(seededPermissionsOf('admin'))->toBe(allPermissionNames())
         ->and(seededPermissionsOf('staff'))->toBe([]);
 });
 
@@ -43,7 +43,7 @@ it('gives the administrator role a permission added by a deploy', function () {
 
     $this->seed(RolePermissionSeeder::class);
 
-    expect(seededPermissionsOf('admin'))->toBe(['manage-roles', 'manage-users', 'view-audit-log'])
+    expect(seededPermissionsOf('admin'))->toBe(allPermissionNames())
         ->and(Role::pluck('name')->all())->toBe(['admin']);
 });
 

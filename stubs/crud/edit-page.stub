@@ -1,0 +1,45 @@
+import { Head } from '@inertiajs/react';
+import {{ model }}Controller from '@/actions/App/Http/Controllers/{{ model }}Controller';
+import {{ model }}Form from '@/components/{{ componentSlug }}-form';
+import Heading from '@/components/heading';
+import { edit, index } from '@/routes/{{ slug }}';
+import type { {{ model }} } from '@/types';
+
+export default function Edit{{ model }}({
+    {{ variable }},
+}: {
+    {{ variable }}: {{ model }};
+}) {
+    return (
+        <>
+            <Head title="Edit {{ singular }}" />
+
+            <div className="flex flex-col p-4">
+                <Heading
+                    title="Edit {{ singular }}"
+                    description="Change the details of this {{ singular }}"
+                />
+
+                <{{ model }}Form
+                    key={{{ variable }}.id}
+                    action={{{ model }}Controller.update.form({{ variable }}.id)}
+                    {{ variable }}={{{ variable }}}
+                    submitLabel="Save changes"
+                />
+            </div>
+        </>
+    );
+}
+
+Edit{{ model }}.layout = ({ {{ variable }} }: { {{ variable }}: {{ model }} }) => ({
+    breadcrumbs: [
+        {
+            title: '{{ pluralTitle }}',
+            href: index(),
+        },
+        {
+            title: 'Edit {{ singular }}',
+            href: edit({{ variable }}.id),
+        },
+    ],
+});

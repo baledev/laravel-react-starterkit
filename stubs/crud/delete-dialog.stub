@@ -1,0 +1,68 @@
+import { Form } from '@inertiajs/react';
+import {{ model }}Controller from '@/actions/App/Http/Controllers/{{ model }}Controller';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Spinner } from '@/components/ui/spinner';
+import type { {{ model }} } from '@/types';
+
+export default function Delete{{ model }}Dialog({
+    {{ variable }},
+    onClose,
+}: {
+    {{ variable }}: {{ model }} | null;
+    onClose: () => void;
+}) {
+    return (
+        <Dialog
+            open={{{ variable }} !== null}
+            onOpenChange={(open) => {
+                if (!open) {
+                    onClose();
+                }
+            }}
+        >
+            <DialogContent>
+                {{{ variable }} && (
+                    <>
+                        <DialogTitle>Delete {{ dialogName }}?</DialogTitle>
+                        <DialogDescription>
+                            The {{ singular }} is removed permanently and cannot
+                            be restored.
+                        </DialogDescription>
+
+                        <Form
+                            {...{{ model }}Controller.destroy.form({{ variable }}.id)}
+                            options={{ preserveScroll: true }}
+                            onSuccess={onClose}
+                        >
+                            {({ processing }) => (
+                                <DialogFooter className="gap-2">
+                                    <DialogClose
+                                        render={<Button variant="secondary" />}
+                                    >
+                                        Cancel
+                                    </DialogClose>
+                                    <Button
+                                        type="submit"
+                                        variant="destructive"
+                                        disabled={processing}
+                                    >
+                                        {processing && <Spinner />}
+                                        Delete {{ singular }}
+                                    </Button>
+                                </DialogFooter>
+                            )}
+                        </Form>
+                    </>
+                )}
+            </DialogContent>
+        </Dialog>
+    );
+}

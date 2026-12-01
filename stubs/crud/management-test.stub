@@ -1,0 +1,105 @@
+<?php
+
+use App\Models\{{ model }};
+use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
+#if booleans
+use Illuminate\Support\Arr;
+#endif
+#if page
+use Inertia\Testing\AssertableInertia as Assert;
+#endif
+
+$original = [
+    {{ original }}
+];
+
+$changed = [
+    {{ payload }}
+];
+
+beforeEach(function () {
+    $this->seed(RolePermissionSeeder::class);
+
+    $this->actingAs(User::factory()->create()->assignRole('admin'));
+});
+#if page
+
+it('shows the create and edit pages', function () {
+    ${{ variable }} = {{ model }}::factory()->create();
+
+    $this->get(route('{{ slug }}.create'))
+        ->assertInertia(fn (Assert $page) => $page->component('{{ slug }}/create'));
+
+    $this->get(route('{{ slug }}.edit', ${{ variable }}))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('{{ slug }}/edit')
+            ->where('{{ variable }}.id', ${{ variable }}->id));
+});
+#endif
+
+it('creates a record', function () use ($changed) {
+    $this->post(route('{{ slug }}.store'), $changed)
+        ->assertSessionHasNoErrors()
+#if sheet
+        ->assertRedirect();
+#endif
+#if page
+        ->assertRedirect(route('{{ slug }}.index'));
+#endif
+
+    $this->assertDatabaseHas('{{ table }}', $changed);
+});
+#if booleans
+
+it('saves unticked checkboxes as no', function () use ($changed) {
+    $this->post(route('{{ slug }}.store'), Arr::except($changed, [{{ booleanNames }}]))
+        ->assertSessionHasNoErrors();
+
+    expect({{ model }}::query()->sole()->only([{{ booleanNames }}]))->each->toBeFalse();
+});
+#endif
+
+it('rejects invalid values', function () {
+    $this->post(route('{{ slug }}.store'), [
+        {{ invalidPayload }}
+    ])->assertSessionHasErrors([{{ fieldNames }}]);
+
+    $this->assertDatabaseCount('{{ table }}', 0);
+});
+
+it('updates a record', function () use ($original, $changed) {
+    ${{ variable }} = {{ model }}::factory()->create($original);
+
+    $this->put(route('{{ slug }}.update', ${{ variable }}), $changed)
+        ->assertSessionHasNoErrors()
+#if sheet
+        ->assertRedirect();
+#endif
+#if page
+        ->assertRedirect(route('{{ slug }}.index'));
+#endif
+
+    $this->assertDatabaseHas('{{ table }}', ['id' => ${{ variable }}->id, ...$changed]);
+});
+
+it('deletes a record', function () {
+    ${{ variable }} = {{ model }}::factory()->create();
+
+    $this->delete(route('{{ slug }}.destroy', ${{ variable }}))->assertRedirect();
+
+    $this->assertModelMissing(${{ variable }});
+});
+
+it('forbids changes by users without the permission', function () use ($original, $changed) {
+    ${{ variable }} = {{ model }}::factory()->create($original);
+
+    $this->actingAs(User::factory()->create());
+
+    $this->post(route('{{ slug }}.store'), $changed)->assertForbidden();
+    $this->put(route('{{ slug }}.update', ${{ variable }}), $changed)->assertForbidden();
+    $this->delete(route('{{ slug }}.destroy', ${{ variable }}))->assertForbidden();
+
+    $this->assertDatabaseCount('{{ table }}', 1);
+    $this->assertDatabaseHas('{{ table }}', ['id' => ${{ variable }}->id, ...$original]);
+});

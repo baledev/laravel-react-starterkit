@@ -147,6 +147,16 @@ Sheets follow `components/create-user-sheet.tsx`:
 - Control `open`, close the sheet in `onSuccess`, and show validation errors with `InputError`. An edit sheet takes the record (or `null`) as a prop, since its trigger is a row action.
 - The controller returns `back()` so the table keeps its search, filters and page.
 
+### Generating a resource
+
+`php artisan make:crud {Model} --fields="name:string,notes:text?,price:decimal,is_active:boolean,released_on:date" --form=sheet|page` writes everything the two sections above describe, so a new resource does not start from a hand-copied one. The field types are `string`, `text`, `integer`, `decimal`, `boolean` and `date`, and a trailing `?` makes a field optional (not for `boolean`). Without the options it asks, and picks a sheet for up to five fields.
+
+- It creates the model, migration, factory, `DataTableRequest`, store and update Form Requests, controller, `routes/{resources}.php` (required from `routes/web.php`), pages, components, TypeScript type and two Pest files. Search covers the `string` and `text` fields, every field is sortable and `boolean` fields become filters.
+- It adds the `manage-{resources}` permission to the `Permission` enum, regenerates `permissions.ts`, and adds a sidebar link to `resources/js/lib/resource-nav-items.ts`, which `app-sidebar.tsx` shows for users with the permission.
+- It stops before writing anything when a file, type or table of that name exists, and it never overwrites. Afterwards it formats the files, runs `wayfinder:generate`, and leaves `migrate` and `db:seed --class=RolePermissionSeeder` to you.
+- The code comes from `stubs/crud/*.stub`, filled in by `app/Console/Crud`. **Change the stubs together with the conventions above**, or new resources drift from them. `tests/Feature/Console/MakeCrudTest.php` covers the command, and `composer ci:check` is the check for generated code.
+- Existing tests must not list permissions by hand, since resources add them. Use `allPermissionNames()` from `tests/Pest.php` or the `Permission` enum.
+
 ### Production-only behavior
 
 `AppServiceProvider` enforces a strong password policy (including the online breached-password check) and blocks destructive database commands only when the environment is production. It also makes all dates `CarbonImmutable`.

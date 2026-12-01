@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models;
+
+#if dates
+use Carbon\CarbonImmutable;
+#endif
+use Database\Factories\{{ model }}Factory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property int $id
+{{ properties }}
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable([{{ fillable }}])]
+class {{ model }} extends Model
+{
+    /** @use HasFactory<{{ model }}Factory> */
+    use HasFactory;
+#if casts
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            {{ casts }}
+        ];
+    }
+#endif
+}

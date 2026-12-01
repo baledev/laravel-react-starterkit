@@ -1,0 +1,27 @@
+import InputError from '@/components/input-error';
+#if booleans
+import { Checkbox } from '@/components/ui/checkbox';
+#endif
+#if input
+import { Input } from '@/components/ui/input';
+#endif
+import { Label } from '@/components/ui/label';
+#if text
+import { Textarea } from '@/components/ui/textarea';
+#endif
+import type { {{ model }} } from '@/types';
+
+/** The fields of the {{ singular }}, shared by the create and edit forms. */
+export default function {{ model }}Fields({
+    {{ variable }},
+    errors,
+}: {
+    {{ variable }}?: {{ model }};
+    errors: Record<string, string | undefined>;
+}) {
+    return (
+        <>
+            {{ formFields }}
+        </>
+    );
+}

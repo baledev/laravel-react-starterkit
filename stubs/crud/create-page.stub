@@ -1,0 +1,38 @@
+import { Head } from '@inertiajs/react';
+import {{ model }}Controller from '@/actions/App/Http/Controllers/{{ model }}Controller';
+import {{ model }}Form from '@/components/{{ componentSlug }}-form';
+import Heading from '@/components/heading';
+import { create, index } from '@/routes/{{ slug }}';
+
+export default function Create{{ model }}() {
+    return (
+        <>
+            <Head title="Add {{ singular }}" />
+
+            <div className="flex flex-col p-4">
+                <Heading
+                    title="Add {{ singular }}"
+                    description="Enter the details of the new {{ singular }}"
+                />
+
+                <{{ model }}Form
+                    action={{{ model }}Controller.store.form()}
+                    submitLabel="Create {{ singular }}"
+                />
+            </div>
+        </>
+    );
+}
+
+Create{{ model }}.layout = {
+    breadcrumbs: [
+        {
+            title: '{{ pluralTitle }}',
+            href: index(),
+        },
+        {
+            title: 'Add {{ singular }}',
+            href: create(),
+        },
+    ],
+};

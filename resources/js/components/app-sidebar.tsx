@@ -12,6 +12,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { resourceNavItems } from '@/lib/resource-nav-items';
 import { dashboard } from '@/routes';
 import { index as auditLogIndex } from '@/routes/admin/audit-log';
 import { index as rolesIndex } from '@/routes/admin/roles';
@@ -73,6 +74,12 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain label="Platform" items={mainNavItems} />
+                <NavMain
+                    label="Resources"
+                    items={resourceNavItems.filter(
+                        (item) => auth.can[item.can],
+                    )}
+                />
                 <NavMain label="Access Control" items={accessNavItems} />
                 <NavMain label="Logs" items={logNavItems} />
             </SidebarContent>

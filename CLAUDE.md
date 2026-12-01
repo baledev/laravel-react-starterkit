@@ -105,7 +105,7 @@ The frontend only learns what the user may do from `auth.can.*`; `auth.user` is 
 - `resources/js/components/ui` holds shadcn "base-nova" components, excluded from lint and format. They are Base UI primitives: compose with the `render` prop, not `asChild`.
 - Install shadcn components only with `pnpm dlx shadcn@latest add <component>` (such as `pnpm dlx shadcn@latest add empty`). Do not write or copy their files by hand, and do not use another command such as `pnpm exec shadcn` or `npx shadcn`.
 - Empty states use the `Empty` component from `components/ui/empty`; `DataTable` already renders one when there are no rows.
-- UI text is written in English and translated, see Language and timezone. Commit messages are conventional commits written in Indonesian.
+- UI text is written in English and translated, see Language and timezone. Commit messages are conventional commits written in English.
 
 ### Language and timezone
 

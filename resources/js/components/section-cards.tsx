@@ -12,6 +12,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTranslation } from 'react-i18next';
 
 export type SectionCard = {
     /** What the value counts. Also the key of the card. */
@@ -40,6 +41,7 @@ const footer = 'flex-col items-start gap-1.5 border-t-0 bg-transparent pt-0';
  * block.
  */
 export function SectionCards({ cards }: { cards: SectionCard[] }) {
+    const { t } = useTranslation();
     return (
         <div className={grid}>
             {cards.map((card) => (
@@ -55,10 +57,10 @@ export function SectionCards({ cards }: { cards: SectionCard[] }) {
                                     href={card.href}
                                     className="outline-none after:absolute after:inset-0"
                                 >
-                                    {card.label}
+                                    {t(card.label)}
                                 </Link>
                             ) : (
-                                card.label
+                                t(card.label)
                             )}
                         </CardDescription>
                         <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">

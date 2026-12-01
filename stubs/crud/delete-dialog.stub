@@ -1,4 +1,5 @@
 import { Form } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import {{ model }}Controller from '@/actions/App/Http/Controllers/{{ model }}Controller';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +20,7 @@ export default function Delete{{ model }}Dialog({
     {{ variable }}: {{ model }} | null;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
     return (
         <Dialog
             open={{{ variable }} !== null}
@@ -31,10 +33,14 @@ export default function Delete{{ model }}Dialog({
             <DialogContent>
                 {{{ variable }} && (
                     <>
-                        <DialogTitle>Delete {{ dialogName }}?</DialogTitle>
+                        <DialogTitle>
+                            {t('Delete {{name}}?', { name: {{ dialogLabel }} })}
+                        </DialogTitle>
                         <DialogDescription>
-                            The {{ singular }} is removed permanently and cannot
-                            be restored.
+                            {t(
+                                'The {{name}} is removed permanently and cannot be restored.',
+                                { name: '{{ singular }}' },
+                            )}
                         </DialogDescription>
 
                         <Form
@@ -47,7 +53,7 @@ export default function Delete{{ model }}Dialog({
                                     <DialogClose
                                         render={<Button variant="secondary" />}
                                     >
-                                        Cancel
+                                        {t('Cancel')}
                                     </DialogClose>
                                     <Button
                                         type="submit"
@@ -55,7 +61,7 @@ export default function Delete{{ model }}Dialog({
                                         disabled={processing}
                                     >
                                         {processing && <Spinner />}
-                                        Delete {{ singular }}
+                                        {t('Delete {{name}}', { name: '{{ singular }}' })}
                                     </Button>
                                 </DialogFooter>
                             )}

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     canDeleteAccount: boolean;
@@ -19,12 +20,13 @@ type PageProps = {
 
 export default function Profile({ canDeleteAccount }: Props) {
     const { auth } = usePage<PageProps>().props;
+    const { t } = useTranslation();
 
     return (
         <>
-            <Head title="Profile settings" />
+            <Head title={t('Profile settings')} />
 
-            <h1 className="sr-only">Profile settings</h1>
+            <h1 className="sr-only">{t('Profile settings')}</h1>
 
             <div className="space-y-6">
                 <Heading
@@ -43,7 +45,7 @@ export default function Profile({ canDeleteAccount }: Props) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label htmlFor="name">{t('Name')}</Label>
 
                                 <Input
                                     id="name"
@@ -52,7 +54,7 @@ export default function Profile({ canDeleteAccount }: Props) {
                                     name="name"
                                     required
                                     autoComplete="name"
-                                    placeholder="Full name"
+                                    placeholder={t('Full name')}
                                 />
 
                                 <InputError
@@ -62,7 +64,9 @@ export default function Profile({ canDeleteAccount }: Props) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    {t('Email address')}
+                                </Label>
 
                                 <Input
                                     id="email"
@@ -72,7 +76,7 @@ export default function Profile({ canDeleteAccount }: Props) {
                                     name="email"
                                     required
                                     autoComplete="username"
-                                    placeholder="Email address"
+                                    placeholder={t('Email address')}
                                 />
 
                                 <InputError
@@ -87,7 +91,7 @@ export default function Profile({ canDeleteAccount }: Props) {
                                     type="submit"
                                     data-test="update-profile-button"
                                 >
-                                    Save
+                                    {t('Save')}
                                 </Button>
                             </div>
                         </>

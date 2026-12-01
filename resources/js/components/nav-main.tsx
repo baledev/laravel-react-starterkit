@@ -9,9 +9,11 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 /** A labelled group of links. Nothing is shown when there are none. */
 export function NavMain({ label, items }: { label: string; items: NavItem[] }) {
+    const { t } = useTranslation();
     const { isCurrentUrl } = useCurrentUrl();
 
     if (items.length === 0) {
@@ -20,7 +22,7 @@ export function NavMain({ label, items }: { label: string; items: NavItem[] }) {
 
     return (
         <SidebarGroup>
-            <SidebarGroupLabel>{label}</SidebarGroupLabel>
+            <SidebarGroupLabel>{t(label)}</SidebarGroupLabel>
             <SidebarGroupContent>
                 <SidebarMenu>
                     {items.map((item) => (
@@ -28,10 +30,10 @@ export function NavMain({ label, items }: { label: string; items: NavItem[] }) {
                             <SidebarMenuButton
                                 render={<Link href={item.href} prefetch />}
                                 isActive={isCurrentUrl(item.href)}
-                                tooltip={{ children: item.title }}
+                                tooltip={{ children: t(item.title) }}
                             >
                                 {item.icon && <item.icon />}
-                                <span>{item.title}</span>
+                                <span>{t(item.title)}</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     ))}

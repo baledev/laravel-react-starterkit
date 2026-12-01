@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import type { DataTableFilterOption } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 const maximumBadges = 2;
 
@@ -35,6 +36,7 @@ export function DataTableFacetedFilter({
     selected: string[];
     onChange: (values: string[]) => void;
 }) {
+    const { t } = useTranslation();
     const selectedOptions = options.filter((option) =>
         selected.includes(option.value),
     );
@@ -58,7 +60,7 @@ export function DataTableFacetedFilter({
                 }
             >
                 <CirclePlus />
-                {title}
+                {t(title)}
                 {selectedOptions.length > 0 && (
                     <>
                         <Separator
@@ -77,7 +79,9 @@ export function DataTableFacetedFilter({
                                     variant="secondary"
                                     className="rounded-sm px-1 font-normal"
                                 >
-                                    {selectedOptions.length} selected
+                                    {t('{{count}} selected', {
+                                        count: selectedOptions.length,
+                                    })}
                                 </Badge>
                             ) : (
                                 selectedOptions.map((option) => (
@@ -86,7 +90,7 @@ export function DataTableFacetedFilter({
                                         variant="secondary"
                                         className="rounded-sm px-1 font-normal"
                                     >
-                                        {option.label}
+                                        {t(option.label)}
                                     </Badge>
                                 ))
                             )}
@@ -95,10 +99,12 @@ export function DataTableFacetedFilter({
                 )}
             </PopoverTrigger>
             <PopoverContent align="start" className="w-50 p-0">
-                <Command label={`Search ${title} options`}>
-                    <CommandInput placeholder={title} />
+                <Command
+                    label={t('Search {{title}} options', { title: t(title) })}
+                >
+                    <CommandInput placeholder={t(title)} />
                     <CommandList>
-                        <CommandEmpty>No results found.</CommandEmpty>
+                        <CommandEmpty>{t('No results found.')}</CommandEmpty>
                         <CommandGroup>
                             {options.map((option) => {
                                 const isSelected = selected.includes(
@@ -109,7 +115,7 @@ export function DataTableFacetedFilter({
                                     <CommandItem
                                         key={option.value}
                                         value={option.value}
-                                        keywords={[option.label]}
+                                        keywords={[t(option.label)]}
                                         aria-checked={isSelected}
                                         onSelect={() => toggle(option.value)}
                                         // The trailing check of the base
@@ -130,7 +136,7 @@ export function DataTableFacetedFilter({
                                         {option.icon && (
                                             <option.icon className="size-4 text-muted-foreground" />
                                         )}
-                                        <span>{option.label}</span>
+                                        <span>{t(option.label)}</span>
                                         {option.count !== undefined && (
                                             <span className="ml-auto font-mono text-xs text-muted-foreground">
                                                 {option.count}

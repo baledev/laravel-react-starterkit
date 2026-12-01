@@ -8,6 +8,7 @@ import { DataTablePageSize } from '@/components/data-table/data-table-page-size'
 import { Button } from '@/components/ui/button';
 import type { DataTableControls } from '@/hooks/use-data-table-query';
 import type { Paginated } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 /** The full paginator, for results from Laravel's `paginate()`. */
 export function DataTablePagination({
@@ -19,6 +20,7 @@ export function DataTablePagination({
     controls: DataTableControls;
     selectedCount?: number;
 }) {
+    const { t } = useTranslation();
     const { query, setPage, setPerPage } = controls;
     const { current_page: page, last_page: lastPage, total } = paginator;
 
@@ -26,8 +28,12 @@ export function DataTablePagination({
         <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
                 {selectedCount > 0
-                    ? `${selectedCount} row(s) selected.`
-                    : `Showing ${paginator.from ?? 0} to ${paginator.to ?? 0} of ${total} row(s).`}
+                    ? t('{{count}} row(s) selected.', { count: selectedCount })
+                    : t('Showing {{from}} to {{to}} of {{total}} row(s).', {
+                          from: paginator.from ?? 0,
+                          to: paginator.to ?? 0,
+                          total,
+                      })}
             </p>
             <div className="flex flex-wrap items-center gap-4 lg:gap-8">
                 <DataTablePageSize
@@ -36,10 +42,10 @@ export function DataTablePagination({
                     onChange={setPerPage}
                 />
                 <p className="text-sm font-medium">
-                    Page {page} of {lastPage}
+                    {t('Page {{page}} of {{lastPage}}', { page, lastPage })}
                 </p>
                 <nav
-                    aria-label="Pagination"
+                    aria-label={t('Pagination')}
                     className="flex items-center gap-2"
                 >
                     <Button
@@ -49,7 +55,7 @@ export function DataTablePagination({
                         disabled={page <= 1}
                         onClick={() => setPage(1)}
                     >
-                        <span className="sr-only">Go to first page</span>
+                        <span className="sr-only">{t('Go to first page')}</span>
                         <ChevronsLeft />
                     </Button>
                     <Button
@@ -59,7 +65,9 @@ export function DataTablePagination({
                         // A page past the end goes back to the last real one.
                         onClick={() => setPage(Math.min(page - 1, lastPage))}
                     >
-                        <span className="sr-only">Go to previous page</span>
+                        <span className="sr-only">
+                            {t('Go to previous page')}
+                        </span>
                         <ChevronLeft />
                     </Button>
                     <Button
@@ -68,7 +76,7 @@ export function DataTablePagination({
                         disabled={page >= lastPage}
                         onClick={() => setPage(page + 1)}
                     >
-                        <span className="sr-only">Go to next page</span>
+                        <span className="sr-only">{t('Go to next page')}</span>
                         <ChevronRight />
                     </Button>
                     <Button
@@ -78,7 +86,7 @@ export function DataTablePagination({
                         disabled={page >= lastPage}
                         onClick={() => setPage(lastPage)}
                     >
-                        <span className="sr-only">Go to last page</span>
+                        <span className="sr-only">{t('Go to last page')}</span>
                         <ChevronsRight />
                     </Button>
                 </nav>

@@ -105,7 +105,15 @@ The frontend only learns what the user may do from `auth.can.*`; `auth.user` is 
 - `resources/js/components/ui` holds shadcn "base-nova" components, excluded from lint and format. They are Base UI primitives: compose with the `render` prop, not `asChild`.
 - Install shadcn components only with `pnpm dlx shadcn@latest add <component>` (such as `pnpm dlx shadcn@latest add empty`). Do not write or copy their files by hand, and do not use another command such as `pnpm exec shadcn` or `npx shadcn`.
 - Empty states use the `Empty` component from `components/ui/empty`; `DataTable` already renders one when there are no rows.
-- UI text is in English. Commit messages are conventional commits written in Indonesian.
+- UI text is written in English and translated, see Language and timezone. Commit messages are conventional commits written in Indonesian.
+
+### Language and timezone
+
+- The interface exists in English (US) and Indonesian (`App\Enums\SupportedLocale`). `APP_LOCALE` is the default and the language switcher in the header (`components/language-switcher.tsx`, `PUT /locale`) stores the visitor's choice in an unencrypted `locale` cookie, read by the `SetLocale` middleware. A new language needs an enum case, `lang/{locale}.json`, `lang/{locale}/*.php` and its entry in `resources/js/lib/format.ts`.
+- English text is the translation key, in PHP (`__('Text')`) and in React (`t('Text')`). `lang/{locale}.json` is the single source: `HandleInertiaRequests` shares it as `translations` and `LocaleLayout` hands it to react-i18next. Server strings use no placeholders; React strings use `{{name}}`. Never build a sentence by concatenating, translate it whole.
+- In a component, use `useTranslation()`. At module scope (table columns, constants) keep the English text as data and translate where it is rendered (`t(title)`), or use `i18n.t()` inside render functions. `Heading`, `Breadcrumbs`, `NavMain`, `DataTable` and its filters already translate the text they are given.
+- Add every new string to `lang/id.json`. `tests/Feature/TranslationsTest.php` fails for a literal `__('…')` or `t('…')` without a translation. Keys built from variables are not found, so add those by hand.
+- Dates are stored and handled in UTC (`config('app.timezone')` stays `UTC`). `APP_TIMEZONE` is only the display timezone (`config('app.display_timezone')`), shared as `timezone`. Format dates and numbers in React with `useFormatter()` (or `<DateTime />` in table cells), never with `toLocale*()`, which would follow the browser.
 
 ### Dashboard
 

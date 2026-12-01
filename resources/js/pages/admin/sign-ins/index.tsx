@@ -2,8 +2,10 @@ import { Head } from '@inertiajs/react';
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import { createDataTableColumnHelper } from '@/components/data-table/features';
+import { DateTime } from '@/components/date-time';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
+import i18n from '@/i18n';
 import { index } from '@/routes/admin/sign-ins';
 import type {
     DataTableFilter,
@@ -12,6 +14,7 @@ import type {
     SignInEntry,
     SimplePaginated,
 } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
     signIns: SimplePaginated<SignInEntry>;
@@ -28,40 +31,44 @@ const columns = column.columns([
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Time" />
         ),
-        cell: ({ row }) => new Date(row.original.createdAt).toLocaleString(),
+        cell: ({ row }) => <DateTime value={row.original.createdAt} />,
         enableSorting: true,
         enableHiding: false,
     }),
     column.accessor('email', {
-        header: 'Email',
+        header: () => i18n.t('Email'),
         cell: ({ row }) =>
             row.original.email ?? (
-                <span className="text-muted-foreground">Unknown</span>
+                <span className="text-muted-foreground">
+                    {i18n.t('Unknown')}
+                </span>
             ),
         enableHiding: false,
     }),
     column.accessor('successful', {
-        header: 'Result',
+        header: () => i18n.t('Result'),
         cell: ({ row }) => (
             <Badge
                 variant={row.original.successful ? 'secondary' : 'destructive'}
             >
-                {row.original.successful ? 'Successful' : 'Failed'}
+                {row.original.successful
+                    ? i18n.t('Successful')
+                    : i18n.t('Failed')}
             </Badge>
         ),
         meta: { title: 'Result' },
     }),
     column.accessor('method', {
-        header: 'Method',
+        header: () => i18n.t('Method'),
         meta: { title: 'Method' },
     }),
     column.accessor('ipAddress', {
-        header: 'IP address',
+        header: () => i18n.t('IP address'),
         cell: ({ row }) => row.original.ipAddress ?? '-',
         meta: { title: 'IP address' },
     }),
     column.accessor('userAgent', {
-        header: 'Browser',
+        header: () => i18n.t('Browser'),
         cell: ({ row }) => (
             <div
                 className="max-w-xs truncate"
@@ -84,9 +91,10 @@ const resultFilter: DataTableFilter = {
 };
 
 export default function SignInsIndex({ signIns, query, methods }: Props) {
+    const { t } = useTranslation();
     return (
         <>
-            <Head title="Sign-ins" />
+            <Head title={t('Sign-ins')} />
 
             <div className="flex flex-col p-4">
                 <Heading

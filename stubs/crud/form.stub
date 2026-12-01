@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 import type { ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 import {{ model }}Fields from '@/components/{{ componentSlug }}-fields';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -16,6 +17,7 @@ export default function {{ model }}Form({
     {{ variable }}?: {{ model }};
     submitLabel: string;
 }) {
+    const { t } = useTranslation();
     return (
         <Form {...action} className="max-w-xl space-y-6">
             {({ processing, errors }) => (
@@ -35,7 +37,7 @@ export default function {{ model }}Form({
                             nativeButton={false}
                             render={<Link href={index()} />}
                         >
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                     </div>
                 </>

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\Permission;
+use App\Enums\SupportedLocale;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -45,7 +46,31 @@ class HandleInertiaRequests extends Middleware
                     $permission->key() => $request->user()?->can($permission->value) ?? false,
                 ]),
             ],
+            'locale' => app()->getLocale(),
+            'locales' => collect(SupportedLocale::cases())->map(fn (SupportedLocale $locale): array => [
+                'value' => $locale->value,
+                'label' => $locale->label(),
+                'shortLabel' => $locale->shortLabel(),
+            ])->all(),
+            'timezone' => config('app.display_timezone'),
+            'translations' => $this->translations(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * The JSON translations of the current locale, shared with react-i18next. English is the key itself.
+     *
+     * @return array<string, string>
+     */
+    private function translations(): array
+    {
+        $path = lang_path(app()->getLocale().'.json');
+
+        if (! is_file($path)) {
+            return [];
+        }
+
+        return json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
     }
 }

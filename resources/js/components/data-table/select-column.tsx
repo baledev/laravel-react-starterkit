@@ -1,6 +1,7 @@
 import type { DisplayColumnDef, RowData } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/components/data-table/features';
 import { Checkbox } from '@/components/ui/checkbox';
+import i18n from '@/i18n';
 
 /** The row selection checkboxes. Use it as the first column. */
 export function selectColumn<TData extends RowData>(): DisplayColumnDef<
@@ -13,7 +14,7 @@ export function selectColumn<TData extends RowData>(): DisplayColumnDef<
         meta: { className: 'w-10' },
         header: ({ table }) => (
             <Checkbox
-                aria-label="Select all rows on this page"
+                aria-label={i18n.t('Select all rows on this page')}
                 checked={table.getIsAllPageRowsSelected()}
                 indeterminate={
                     table.getIsSomePageRowsSelected() &&
@@ -26,7 +27,7 @@ export function selectColumn<TData extends RowData>(): DisplayColumnDef<
         ),
         cell: ({ row }) => (
             <Checkbox
-                aria-label="Select row"
+                aria-label={i18n.t('Select row')}
                 checked={row.getIsSelected()}
                 disabled={!row.getCanSelect()}
                 onCheckedChange={(checked) => row.toggleSelected(checked)}

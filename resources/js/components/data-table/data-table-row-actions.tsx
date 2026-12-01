@@ -6,6 +6,7 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useTranslation } from 'react-i18next';
 
 /**
  * The action menu of a row. Pass `DropdownMenuItem`s as children. The menu
@@ -13,12 +14,13 @@ import {
  * rendered by the page.
  */
 export function DataTableRowActions({
-    label = 'Open menu',
+    label,
     children,
 }: {
     label?: string;
     children: ReactNode;
 }) {
+    const { t } = useTranslation();
     return (
         <div className="flex justify-end">
             <DropdownMenu>
@@ -26,7 +28,7 @@ export function DataTableRowActions({
                     render={<Button variant="ghost" size="icon-sm" />}
                 >
                     <Ellipsis />
-                    <span className="sr-only">{label}</span>
+                    <span className="sr-only">{label ?? t('Open menu')}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-44">
                     {children}

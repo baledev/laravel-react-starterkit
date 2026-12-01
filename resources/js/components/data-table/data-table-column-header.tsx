@@ -9,6 +9,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useTranslation } from 'react-i18next';
 
 const sortIcons = { asc: ArrowUp, desc: ArrowDown };
 
@@ -27,8 +28,10 @@ export function DataTableColumnHeader<
     // which the React Compiler cannot see.
     'use no memo';
 
+    const { t } = useTranslation();
+
     if (!column.getCanSort()) {
-        return <span>{title}</span>;
+        return <span>{t(title)}</span>;
     }
 
     const sorted = column.getIsSorted();
@@ -45,17 +48,17 @@ export function DataTableColumnHeader<
                     />
                 }
             >
-                {title}
+                {t(title)}
                 <SortIcon />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-auto">
                 <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
                     <ArrowUp />
-                    Asc
+                    {t('Asc')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
                     <ArrowDown />
-                    Desc
+                    {t('Desc')}
                 </DropdownMenuItem>
                 {column.getCanHide() && (
                     <>
@@ -64,7 +67,7 @@ export function DataTableColumnHeader<
                             onClick={() => column.toggleVisibility(false)}
                         >
                             <EyeOff />
-                            Hide
+                            {t('Hide')}
                         </DropdownMenuItem>
                     </>
                 )}

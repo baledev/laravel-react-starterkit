@@ -103,6 +103,7 @@ The frontend only learns what the user may do from `auth.can.*`; `auth.user` is 
 - Shared props and flash data are typed in `resources/js/types/global.d.ts`; add new keys there. `Inertia::flash('toast', ...)` is displayed globally.
 - Validation rules for profile and password fields are traits in `app/Concerns`, shared by Form Requests, actions and commands.
 - `resources/js/components/ui` holds shadcn "base-nova" components, excluded from lint and format. They are Base UI primitives: compose with the `render` prop, not `asChild`.
+- Empty states use the `Empty` component from `components/ui/empty`; `DataTable` already renders one when there are no rows.
 - UI text is in English. Commit messages are conventional commits written in Indonesian.
 
 ### Index pages use the data table

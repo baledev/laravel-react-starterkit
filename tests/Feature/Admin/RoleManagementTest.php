@@ -51,7 +51,11 @@ it('tells the frontend what the user may do', function (string $role, bool $expe
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('auth.can', ['manageUsers' => $expected, 'manageRoles' => $expected]));
+            ->where('auth.can', [
+                'manageUsers' => $expected,
+                'manageRoles' => $expected,
+                'viewAuditLog' => $expected,
+            ]));
 })->with([
     'admin' => ['admin', true],
     'staff' => ['staff', false],
@@ -64,7 +68,7 @@ it('lists roles with their permissions and number of users', function () {
             ->component('admin/roles/index')
             ->has('roles.data', 2)
             ->where('roles.data.0.name', 'admin')
-            ->where('roles.data.0.permissions', ['Manage users', 'Manage roles'])
+            ->where('roles.data.0.permissions', ['Manage users', 'Manage roles', 'View audit log'])
             ->where('roles.data.0.usersCount', 1)
             ->where('roles.data.1.name', 'staff')
             ->where('roles.data.1.permissions', [])

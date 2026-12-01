@@ -4,7 +4,7 @@ An open source starter kit for internal applications: Laravel 13, Inertia v3, Re
 
 "Internal" means software used by a known group of people, such as the staff of an organization, not a public application with open sign-up. Anyone is welcome to use it for their own internal applications.
 
-Included: invite-only accounts with activation links, roles and permissions, two-factor authentication, passkeys, account settings, and a server-side data table.
+Included: invite-only accounts with activation links, roles and permissions, an audit log and sign-in history, two-factor authentication, passkeys, account settings, and a server-side data table.
 
 ## Requirements
 
@@ -90,6 +90,8 @@ Conventions are described in `CLAUDE.md`.
 - Administrators create roles and choose their permissions on the Roles page. Deploying does not undo those changes.
 - Administrators can deactivate or permanently delete other accounts. Deactivate people who leave, so their records are kept.
 - Users cannot delete their own account. Set `ACCOUNT_SELF_DELETION=true` to allow it.
+- The Audit log and Sign-ins pages show changes to accounts and roles, and who signed in, to roles with the "View audit log" permission. Changes are kept for 365 days (`AUDIT_LOG_RETENTION_DAYS`) and sign-ins for 90 (`SIGN_IN_RETENTION_DAYS`); `0` keeps them forever. They include names, email addresses and IP addresses, also of deleted accounts.
+- Run the scheduler, which deletes expired records, with a cron entry: `* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1`.
 - On every deploy, run `php artisan migrate --force` and `php artisan db:seed --class=RolePermissionSeeder --force`.
 - Build the frontend with `pnpm run build`, and keep a queue worker running (`php artisan queue:work`).
 

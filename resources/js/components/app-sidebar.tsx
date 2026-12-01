@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, ShieldCheck, Users } from 'lucide-react';
+import { History, LayoutGrid, LogIn, ShieldCheck, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,7 +13,9 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as auditLogIndex } from '@/routes/admin/audit-log';
 import { index as rolesIndex } from '@/routes/admin/roles';
+import { index as signInsIndex } from '@/routes/admin/sign-ins';
 import { index as usersIndex } from '@/routes/admin/users';
 import type { NavItem } from '@/types';
 
@@ -28,18 +30,30 @@ const mainNavItems: NavItem[] = [
 export function AppSidebar() {
     const { auth } = usePage().props;
 
-    const navItems: NavItem[] = [...mainNavItems];
+    const accessNavItems: NavItem[] = [];
+    const logNavItems: NavItem[] = [];
 
     if (auth.can.manageUsers) {
-        navItems.push({ title: 'Users', href: usersIndex(), icon: Users });
+        accessNavItems.push({
+            title: 'Users',
+            href: usersIndex(),
+            icon: Users,
+        });
     }
 
     if (auth.can.manageRoles) {
-        navItems.push({
+        accessNavItems.push({
             title: 'Roles',
             href: rolesIndex(),
             icon: ShieldCheck,
         });
+    }
+
+    if (auth.can.viewAuditLog) {
+        logNavItems.push(
+            { title: 'Audit log', href: auditLogIndex(), icon: History },
+            { title: 'Sign-ins', href: signInsIndex(), icon: LogIn },
+        );
     }
 
     return (
@@ -58,7 +72,9 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={navItems} />
+                <NavMain label="Platform" items={mainNavItems} />
+                <NavMain label="Access Control" items={accessNavItems} />
+                <NavMain label="Logs" items={logNavItems} />
             </SidebarContent>
 
             <SidebarFooter>

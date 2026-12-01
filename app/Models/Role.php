@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Actions\Users\EnsureAdministratorRemains;
+use App\Concerns\RecordsAccessChanges;
 use App\Enums\Permission;
 use App\Exceptions\LastAdministratorException;
 use App\Exceptions\ProtectedRoleException;
+use App\Observers\RoleObserver;
 use Closure;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role as SpatieRole;
 use Spatie\Permission\PermissionRegistrar;
@@ -19,10 +22,14 @@ use Spatie\Permission\PermissionRegistrar;
  * active account can manage users (LastAdministratorException).
  *
  * Only changes made through this model are checked. Queries that write to the
- * database directly, such as permissions()->detach(), are not.
+ * database directly, such as permissions()->detach(), are not. Changes made
+ * through this model are also recorded in the audit log.
  */
+#[ObservedBy(RoleObserver::class)]
 class Role extends SpatieRole
 {
+    use RecordsAccessChanges;
+
     /**
      * The role of the administrators, created by RolePermissionSeeder.
      */
@@ -66,6 +73,19 @@ class Role extends SpatieRole
     }
 
     /**
+     * @param  mixed  ...$permissions
+     */
+    public function givePermissionTo(...$permissions): static
+    {
+        $this->recordingAccessChanges(fn (): static => parent::givePermissionTo(...$permissions));
+
+        // Another request may cache the old permissions before the transaction commits.
+        DB::afterCommit(fn () => app(PermissionRegistrar::class)->forgetCachedPermissions());
+
+        return $this;
+    }
+
+    /**
      * @param  mixed  $permission
      *
      * @throws ProtectedRoleException
@@ -73,7 +93,9 @@ class Role extends SpatieRole
      */
     public function revokePermissionTo($permission): static
     {
-        return $this->keepingAccess(fn (): static => parent::revokePermissionTo($permission));
+        return $this->recordingAccessChanges(fn (): static => $this->keepingAccess(
+            fn (): static => parent::revokePermissionTo($permission),
+        ));
     }
 
     /**
@@ -84,7 +106,9 @@ class Role extends SpatieRole
      */
     public function syncPermissions(...$permissions): static
     {
-        return $this->keepingAccess(fn (): static => parent::syncPermissions(...$permissions));
+        return $this->recordingAccessChanges(fn (): static => $this->keepingAccess(
+            fn (): static => parent::syncPermissions(...$permissions),
+        ));
     }
 
     /**

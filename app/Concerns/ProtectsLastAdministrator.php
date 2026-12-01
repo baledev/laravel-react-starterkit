@@ -13,16 +13,20 @@ use Spatie\Permission\Traits\HasRoles;
  *
  * Only changes made through the model are checked. Queries that write to the
  * database directly, such as User::query()->delete() or roles()->detach(),
- * are not.
+ * are not. Role and permission changes made through these methods are also
+ * recorded in the audit log.
  */
 trait ProtectsLastAdministrator
 {
     use HasRoles {
+        assignRole as private assignRoleUnchecked;
+        givePermissionTo as private givePermissionToUnchecked;
         removeRole as private removeRoleUnchecked;
         syncRoles as private syncRolesUnchecked;
         revokePermissionTo as private revokePermissionToUnchecked;
         syncPermissions as private syncPermissionsUnchecked;
     }
+    use RecordsAccessChanges;
 
     private bool $isCheckingAdministrators = false;
 
@@ -53,11 +57,29 @@ trait ProtectsLastAdministrator
     }
 
     /**
+     * @param  mixed  ...$roles
+     */
+    public function assignRole(...$roles): static
+    {
+        return $this->recordingAccessChanges(fn (): static => $this->assignRoleUnchecked(...$roles));
+    }
+
+    /**
+     * @param  mixed  ...$permissions
+     */
+    public function givePermissionTo(...$permissions): static
+    {
+        return $this->recordingAccessChanges(fn (): static => $this->givePermissionToUnchecked(...$permissions));
+    }
+
+    /**
      * @param  mixed  ...$role
      */
     public function removeRole(...$role): static
     {
-        return $this->keepingAnAdministrator(fn (): static => $this->removeRoleUnchecked(...$role));
+        return $this->recordingAccessChanges(fn (): static => $this->keepingAnAdministrator(
+            fn (): static => $this->removeRoleUnchecked(...$role),
+        ));
     }
 
     /**
@@ -65,7 +87,9 @@ trait ProtectsLastAdministrator
      */
     public function syncRoles(...$roles): static
     {
-        return $this->keepingAnAdministrator(fn (): static => $this->syncRolesUnchecked(...$roles));
+        return $this->recordingAccessChanges(fn (): static => $this->keepingAnAdministrator(
+            fn (): static => $this->syncRolesUnchecked(...$roles),
+        ));
     }
 
     /**
@@ -73,7 +97,9 @@ trait ProtectsLastAdministrator
      */
     public function revokePermissionTo($permission): static
     {
-        return $this->keepingAnAdministrator(fn (): static => $this->revokePermissionToUnchecked($permission));
+        return $this->recordingAccessChanges(fn (): static => $this->keepingAnAdministrator(
+            fn (): static => $this->revokePermissionToUnchecked($permission),
+        ));
     }
 
     /**
@@ -81,7 +107,9 @@ trait ProtectsLastAdministrator
      */
     public function syncPermissions(...$permissions): static
     {
-        return $this->keepingAnAdministrator(fn (): static => $this->syncPermissionsUnchecked(...$permissions));
+        return $this->recordingAccessChanges(fn (): static => $this->keepingAnAdministrator(
+            fn (): static => $this->syncPermissionsUnchecked(...$permissions),
+        ));
     }
 
     /**

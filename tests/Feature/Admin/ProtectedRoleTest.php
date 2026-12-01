@@ -32,7 +32,7 @@ it('refuses to break the administrator role, even while others can manage access
     expect(fn () => $change($role))->toThrow(ProtectedRoleException::class);
 
     expect(Role::findByName('admin')->permissions->pluck('name')->sort()->values()->all())
-        ->toBe(['manage-roles', 'manage-users']);
+        ->toBe(['manage-roles', 'manage-users', 'view-audit-log']);
 })->with('changes that break the administrator role');
 
 it('refuses to take access from the role of the last administrator', function (Closure $change) {

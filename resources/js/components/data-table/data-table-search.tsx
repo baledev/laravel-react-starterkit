@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { IconSearch } from '@tabler/icons-react';
 import { useEffect, useEffectEvent, useState } from 'react';
 import {
     InputGroup,
@@ -48,7 +48,7 @@ export function DataTableSearch({
     return (
         <InputGroup className="h-7 w-full sm:w-64">
             <InputGroupAddon>
-                <Search />
+                <IconSearch />
             </InputGroupAddon>
             <InputGroupInput
                 type="search"

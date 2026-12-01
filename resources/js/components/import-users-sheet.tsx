@@ -1,5 +1,5 @@
 import { Form } from '@inertiajs/react';
-import { Download, Upload } from 'lucide-react';
+import { IconDownload, IconUpload } from '@tabler/icons-react';
 import { useState } from 'react';
 import UserImportController from '@/actions/App/Http/Controllers/Admin/UserImportController';
 import InputError from '@/components/input-error';
@@ -22,7 +22,7 @@ import { template } from '@/routes/admin/users/import';
 import type { ImportErrorReport } from '@/types';
 import { useTranslation } from 'react-i18next';
 
-/** Download the problems of an import as a spreadsheet-friendly CSV. */
+/** IconDownload the problems of an import as a spreadsheet-friendly CSV. */
 function downloadReport(report: ImportErrorReport, header: string[]): void {
     const quote = (value: string | number) =>
         `"${String(value).replaceAll('"', '""')}"`;
@@ -59,7 +59,7 @@ export default function ImportUsersSheet() {
             }}
         >
             <SheetTrigger render={<Button variant="outline" size="sm" />}>
-                <Upload />
+                <IconUpload />
                 {t('Import')}
             </SheetTrigger>
             <SheetContent>
@@ -102,7 +102,7 @@ export default function ImportUsersSheet() {
                                         className="justify-start px-0"
                                         render={<a href={template().url} />}
                                     >
-                                        <Download />
+                                        <IconDownload />
                                         {t('Download the template')}
                                     </Button>
                                 </div>
@@ -155,7 +155,7 @@ export default function ImportUsersSheet() {
                                                     ])
                                                 }
                                             >
-                                                <Download />
+                                                <IconDownload />
                                                 {t('Download the error report')}
                                             </Button>
                                         </AlertDescription>

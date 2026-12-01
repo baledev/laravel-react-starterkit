@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { Pencil, Plus } from 'lucide-react';
+import { IconPencil, IconPlus } from '@tabler/icons-react';
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import { DataTableRowActions } from '@/components/data-table/data-table-row-actions';
@@ -70,7 +70,7 @@ const columns = column.columns([
                 <DropdownMenuItem
                     render={<Link href={edit(row.original.id)} />}
                 >
-                    <Pencil />
+                    <IconPencil />
                     {i18n.t('Edit')}
                 </DropdownMenuItem>
             </DataTableRowActions>
@@ -101,7 +101,7 @@ export default function RolesIndex({ roles, query }: Props) {
                             nativeButton={false}
                             render={<Link href={create()} />}
                         >
-                            <Plus />
+                            <IconPlus />
                             {t('Add role')}
                         </Button>
                     }

@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { Check, CirclePlus } from 'lucide-react';
+import { IconCheck, IconCirclePlus } from '@tabler/icons-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -59,7 +59,7 @@ export function DataTableFacetedFilter({
                     />
                 }
             >
-                <CirclePlus />
+                <IconCirclePlus />
                 {t(title)}
                 {selectedOptions.length > 0 && (
                     <>
@@ -131,7 +131,7 @@ export function DataTableFacetedFilter({
                                                     : 'border-input [&_svg]:invisible',
                                             )}
                                         >
-                                            <Check className="size-3.5" />
+                                            <IconCheck className="size-3.5" />
                                         </span>
                                         {option.icon && (
                                             <option.icon className="size-4 text-muted-foreground" />

@@ -1,5 +1,5 @@
 import { Form } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import InputError from '@/components/input-error';
@@ -40,7 +40,7 @@ export default function CreateUserSheet({
     return (
         <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button size="sm" />}>
-                <Plus />
+                <IconPlus />
                 {t('Add user')}
             </SheetTrigger>
             <SheetContent>

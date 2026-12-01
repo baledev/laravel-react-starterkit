@@ -1,5 +1,5 @@
 import type { ReactTable, RowData } from '@tanstack/react-table';
-import { Download, X } from 'lucide-react';
+import { IconDownload, IconX } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { DataTableFacetedFilter } from '@/components/data-table/data-table-faceted-filter';
 import { DataTableSearch } from '@/components/data-table/data-table-search';
@@ -74,7 +74,7 @@ export function DataTableToolbar<TData extends RowData>({
                 {isFiltered && (
                     <Button variant="ghost" size="sm" onClick={reset}>
                         {t('Reset')}
-                        <X />
+                        <IconX />
                     </Button>
                 )}
             </div>
@@ -87,7 +87,7 @@ export function DataTableToolbar<TData extends RowData>({
                             <a href={exportHref(exportUrl, query)} download />
                         }
                     >
-                        <Download />
+                        <IconDownload />
                         {t('Export')}
                     </Button>
                 )}

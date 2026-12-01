@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Menu, Search } from 'lucide-react';
+import { IconLayoutGrid, IconMenu2, IconSearch } from '@tabler/icons-react';
 import AppLogo from '@/components/app-logo';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -39,7 +39,7 @@ const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
         href: dashboard(),
-        icon: LayoutGrid,
+        icon: IconLayoutGrid,
     },
 ];
 
@@ -69,7 +69,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                     />
                                 }
                             >
-                                <Menu className="h-5 w-5" />
+                                <IconMenu2 className="h-5 w-5" />
                             </SheetTrigger>
                             <SheetContent
                                 side="left"
@@ -152,7 +152,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 size="icon"
                                 className="group h-9 w-9 cursor-pointer"
                             >
-                                <Search className="!size-5 opacity-80 group-hover:opacity-100" />
+                                <IconSearch className="!size-5 opacity-80 group-hover:opacity-100" />
                             </Button>
                         </div>
                         <DropdownMenu>

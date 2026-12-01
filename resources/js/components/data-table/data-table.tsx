@@ -6,7 +6,7 @@ import type {
     Updater,
 } from '@tanstack/react-table';
 import { cn } from 'cn';
-import { Inbox, SearchX } from 'lucide-react';
+import { IconInbox, IconSearchOff } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { DataTablePagination } from '@/components/data-table/data-table-pagination';
@@ -230,9 +230,9 @@ export function DataTable<TData extends { id: number | string }>({
                                         <EmptyHeader>
                                             <EmptyMedia variant="icon">
                                                 {isNarrowed ? (
-                                                    <SearchX />
+                                                    <IconSearchOff />
                                                 ) : (
-                                                    <Inbox />
+                                                    <IconInbox />
                                                 )}
                                             </EmptyMedia>
                                             <EmptyTitle>

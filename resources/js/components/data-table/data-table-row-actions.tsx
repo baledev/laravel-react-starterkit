@@ -1,4 +1,4 @@
-import { Ellipsis } from 'lucide-react';
+import { IconDots } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,7 +27,7 @@ export function DataTableRowActions({
                 <DropdownMenuTrigger
                     render={<Button variant="ghost" size="icon-sm" />}
                 >
-                    <Ellipsis />
+                    <IconDots />
                     <span className="sr-only">{label ?? t('Open menu')}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-44">

@@ -1,5 +1,10 @@
 import type { CellData, Column, RowData } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ChevronsUpDown, EyeOff } from 'lucide-react';
+import {
+    IconArrowDown,
+    IconArrowUp,
+    IconEyeOff,
+    IconSelector,
+} from '@tabler/icons-react';
 import type { DataTableFeatures } from '@/components/data-table/features';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,7 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useTranslation } from 'react-i18next';
 
-const sortIcons = { asc: ArrowUp, desc: ArrowDown };
+const sortIcons = { asc: IconArrowUp, desc: IconArrowDown };
 
 /** A column title that opens the sort and hide menu. */
 export function DataTableColumnHeader<
@@ -35,7 +40,7 @@ export function DataTableColumnHeader<
     }
 
     const sorted = column.getIsSorted();
-    const SortIcon = sorted ? sortIcons[sorted] : ChevronsUpDown;
+    const SortIcon = sorted ? sortIcons[sorted] : IconSelector;
 
     return (
         <DropdownMenu>
@@ -53,11 +58,11 @@ export function DataTableColumnHeader<
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-auto">
                 <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
-                    <ArrowUp />
+                    <IconArrowUp />
                     {t('Asc')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
-                    <ArrowDown />
+                    <IconArrowDown />
                     {t('Desc')}
                 </DropdownMenuItem>
                 {column.getCanHide() && (
@@ -66,7 +71,7 @@ export function DataTableColumnHeader<
                         <DropdownMenuItem
                             onClick={() => column.toggleVisibility(false)}
                         >
-                            <EyeOff />
+                            <IconEyeOff />
                             {t('Hide')}
                         </DropdownMenuItem>
                     </>

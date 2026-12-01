@@ -184,15 +184,15 @@ class CrudGenerator
         $item = "    {\n"
             ."        title: '".ucfirst($resource->pluralName())."',\n"
             ."        href: {$function}(),\n"
-            ."        icon: Folder,\n"
+            ."        icon: IconFolder,\n"
             ."        can: '{$resource->permissionKey()}',\n"
             .'    },';
 
         $contents = "{$matches[1]}{$items}\n{$item}\n];".substr($contents, strlen($matches[0]));
         $imports = "import { index as {$function} } from '@/routes/{$resource->slug()}';\n";
 
-        if (! str_contains($contents, 'import { Folder }')) {
-            $imports = "import { Folder } from 'lucide-react';\n{$imports}";
+        if (! str_contains($contents, 'import { IconFolder }')) {
+            $imports = "import { IconFolder } from '@tabler/icons-react';\n{$imports}";
         }
 
         return $imports.$contents;

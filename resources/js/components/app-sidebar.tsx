@@ -1,5 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { History, LayoutGrid, LogIn, ShieldCheck, Users } from 'lucide-react';
+import {
+    IconHistory,
+    IconLayoutGrid,
+    IconLogin,
+    IconShieldCheck,
+    IconUsers,
+} from '@tabler/icons-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -24,7 +30,7 @@ const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
         href: dashboard(),
-        icon: LayoutGrid,
+        icon: IconLayoutGrid,
     },
 ];
 
@@ -38,7 +44,7 @@ export function AppSidebar() {
         accessNavItems.push({
             title: 'Users',
             href: usersIndex(),
-            icon: Users,
+            icon: IconUsers,
         });
     }
 
@@ -46,14 +52,14 @@ export function AppSidebar() {
         accessNavItems.push({
             title: 'Roles',
             href: rolesIndex(),
-            icon: ShieldCheck,
+            icon: IconShieldCheck,
         });
     }
 
     if (auth.can.viewAuditLog) {
         logNavItems.push(
-            { title: 'Audit log', href: auditLogIndex(), icon: History },
-            { title: 'Sign-ins', href: signInsIndex(), icon: LogIn },
+            { title: 'Audit log', href: auditLogIndex(), icon: IconHistory },
+            { title: 'Sign-ins', href: signInsIndex(), icon: IconLogin },
         );
     }
 

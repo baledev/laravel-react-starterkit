@@ -1,5 +1,10 @@
 import { Form } from '@inertiajs/react';
-import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
+import {
+    IconEye,
+    IconEyeOff,
+    IconLock,
+    IconRefresh,
+} from '@tabler/icons-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AlertError from '@/components/alert-error';
 import { Button } from '@/components/ui/button';
@@ -52,13 +57,13 @@ export default function TwoFactorRecoveryCodes({
         }
     }, [recoveryCodesList.length, fetchRecoveryCodes]);
 
-    const RecoveryCodeIconComponent = codesAreVisible ? EyeOff : Eye;
+    const RecoveryCodeIconComponent = codesAreVisible ? IconEyeOff : IconEye;
 
     return (
         <Card>
             <CardHeader>
                 <CardTitle className="flex gap-3">
-                    <LockKeyhole className="size-4" aria-hidden="true" />
+                    <IconLock className="size-4" aria-hidden="true" />
                     {t('2FA recovery codes')}
                 </CardTitle>
                 <CardDescription>
@@ -97,7 +102,7 @@ export default function TwoFactorRecoveryCodes({
                                     disabled={processing}
                                     aria-describedby="regenerate-warning"
                                 >
-                                    <RefreshCw /> {t('Regenerate codes')}
+                                    <IconRefresh /> {t('Regenerate codes')}
                                 </Button>
                             )}
                         </Form>

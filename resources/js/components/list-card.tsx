@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import type { InertiaLinkProps } from '@inertiajs/react';
-import { Inbox } from 'lucide-react';
+import { IconInbox } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -67,7 +67,7 @@ export function ListCard<TItem extends { id: number | string }>({
                     <Empty>
                         <EmptyHeader>
                             <EmptyMedia variant="icon">
-                                <Inbox />
+                                <IconInbox />
                             </EmptyMedia>
                             <EmptyTitle>{t(emptyMessage)}</EmptyTitle>
                         </EmptyHeader>

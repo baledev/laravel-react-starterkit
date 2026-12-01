@@ -1,5 +1,11 @@
 import { Head, usePage } from '@inertiajs/react';
-import { Link2, Pencil, Trash2, UserCheck, UserX } from 'lucide-react';
+import {
+    IconLink,
+    IconPencil,
+    IconTrash,
+    IconUserCheck,
+    IconUserX,
+} from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
 import ActivationLinkDialog from '@/components/activation-link-dialog';
 import CreateUserSheet from '@/components/create-user-sheet';
@@ -92,7 +98,7 @@ function userColumns(
                         <DropdownMenuItem
                             onClick={() => onAction('edit', row.original)}
                         >
-                            <Pencil />
+                            <IconPencil />
                             {i18n.t('Edit')}
                         </DropdownMenuItem>
                         <DropdownMenuItem
@@ -100,12 +106,12 @@ function userColumns(
                         >
                             {row.original.status === 'deactivated' ? (
                                 <>
-                                    <UserCheck />
+                                    <IconUserCheck />
                                     {i18n.t('Reactivate')}
                                 </>
                             ) : (
                                 <>
-                                    <Link2 />
+                                    <IconLink />
                                     {i18n.t('Regenerate link')}
                                 </>
                             )}
@@ -118,7 +124,7 @@ function userColumns(
                                     onAction('deactivate', row.original)
                                 }
                             >
-                                <UserX />
+                                <IconUserX />
                                 {i18n.t('Deactivate')}
                             </DropdownMenuItem>
                         )}
@@ -126,7 +132,7 @@ function userColumns(
                             variant="destructive"
                             onClick={() => onAction('delete', row.original)}
                         >
-                            <Trash2 />
+                            <IconTrash />
                             {i18n.t('Delete')}
                         </DropdownMenuItem>
                     </DataTableRowActions>

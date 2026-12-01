@@ -1,7 +1,13 @@
 import { Deferred, Head, Link, usePage } from '@inertiajs/react';
 import type { TFunction } from 'i18next';
-import { Clock, LayoutGrid, Link2Off, UserCheck, UserX } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import {
+    IconClock,
+    IconLayoutGrid,
+    IconLinkOff,
+    IconUserCheck,
+    IconUserX,
+} from '@tabler/icons-react';
+import type { Icon as TablerIcon } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { DateTime } from '@/components/date-time';
 import { ListCard, ListCardSkeleton } from '@/components/list-card';
@@ -42,11 +48,11 @@ type Props = {
     recentChanges?: RecentChange[];
 };
 
-const statusCards: Record<UserStatus, { title: string; icon: LucideIcon }> = {
-    active: { title: 'Can sign in', icon: UserCheck },
-    pending: { title: 'Waiting to be activated', icon: Clock },
-    expired: { title: 'Needs a new activation link', icon: Link2Off },
-    deactivated: { title: 'Access has been shut off', icon: UserX },
+const statusCards: Record<UserStatus, { title: string; icon: TablerIcon }> = {
+    active: { title: 'Can sign in', icon: IconUserCheck },
+    pending: { title: 'Waiting to be activated', icon: IconClock },
+    expired: { title: 'Needs a new activation link', icon: IconLinkOff },
+    deactivated: { title: 'Access has been shut off', icon: IconUserX },
 };
 
 function userCards(
@@ -212,7 +218,7 @@ export default function Dashboard({
                     <Empty>
                         <EmptyHeader>
                             <EmptyMedia variant="icon">
-                                <LayoutGrid />
+                                <IconLayoutGrid />
                             </EmptyMedia>
                             <EmptyTitle>
                                 {t('Welcome, {{name}}', {

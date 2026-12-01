@@ -152,7 +152,7 @@ it('registers the permission and the links of each resource', function () {
         ->and(File::get(base_path('resources/js/types/index.ts')))->toContain("export type * from './product';", "export type * from './category';")
         ->and(File::get(base_path('resources/js/lib/resource-nav-items.ts')))
         ->toContain("from '@/routes/products';", "from '@/routes/categories';", "can: 'manageProducts',\n    },\n    {\n        title: 'Categories',")
-        ->and(substr_count(File::get(base_path('resources/js/lib/resource-nav-items.ts')), 'import { Folder }'))->toBe(1);
+        ->and(substr_count(File::get(base_path('resources/js/lib/resource-nav-items.ts')), 'import { IconFolder }'))->toBe(1);
 });
 
 it('writes permission types that match what permissions:types generates', function () {

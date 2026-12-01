@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { DataTablePageSize } from '@/components/data-table/data-table-page-size';
 import { Button } from '@/components/ui/button';
 import type { DataTableControls } from '@/hooks/use-data-table-query';
@@ -42,7 +42,7 @@ export function DataTableSimplePagination({
                         disabled={paginator.prev_page_url === null}
                         onClick={() => setPage(page - 1)}
                     >
-                        <ChevronLeft />
+                        <IconChevronLeft />
                         {t('Previous')}
                     </Button>
                     <Button
@@ -52,7 +52,7 @@ export function DataTableSimplePagination({
                         onClick={() => setPage(page + 1)}
                     >
                         {t('Next')}
-                        <ChevronRight />
+                        <IconChevronRight />
                     </Button>
                 </nav>
             </div>

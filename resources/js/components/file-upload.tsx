@@ -1,4 +1,4 @@
-import { FileText, Paperclip, X } from 'lucide-react';
+import { IconFileText, IconPaperclip, IconX } from '@tabler/icons-react';
 import { useRef, useState } from 'react';
 import AttachmentController from '@/actions/App/Http/Controllers/AttachmentController';
 import InputError from '@/components/input-error';
@@ -149,7 +149,7 @@ export default function FileUpload({
                             key={file.id}
                             className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
                         >
-                            <FileText className="size-4 shrink-0 text-muted-foreground" />
+                            <IconFileText className="size-4 shrink-0 text-muted-foreground" />
                             <a
                                 href={file.url}
                                 className="min-w-0 flex-1 truncate hover:underline"
@@ -168,7 +168,7 @@ export default function FileUpload({
                                 })}
                                 onClick={() => remove(file)}
                             >
-                                <X />
+                                <IconX />
                             </Button>
                         </li>
                     ))}
@@ -183,7 +183,7 @@ export default function FileUpload({
                     disabled={uploading > 0 || files.length >= max}
                     onClick={() => input.current?.click()}
                 >
-                    {uploading > 0 ? <Spinner /> : <Paperclip />}
+                    {uploading > 0 ? <Spinner /> : <IconPaperclip />}
                     {t('Attach files')}
                 </Button>
                 <input

@@ -1,5 +1,6 @@
 import { Deferred, Head, Link, usePage } from '@inertiajs/react';
-import { LayoutGrid } from 'lucide-react';
+import { Clock, LayoutGrid, Link2Off, UserCheck, UserX } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ListCard, ListCardSkeleton } from '@/components/list-card';
 import { SectionCards, SectionCardsSkeleton } from '@/components/section-cards';
@@ -36,24 +37,22 @@ type Props = {
     recentChanges?: RecentChange[];
 };
 
-const statusDescriptions: Record<UserStatus, string> = {
-    active: 'Can sign in',
-    pending: 'Waiting to be activated',
-    expired: 'Needs a new activation link',
-    deactivated: 'Access has been shut off',
+const statusCards: Record<UserStatus, { title: string; icon: LucideIcon }> = {
+    active: { title: 'Can sign in', icon: UserCheck },
+    pending: { title: 'Waiting to be activated', icon: Clock },
+    expired: { title: 'Needs a new activation link', icon: Link2Off },
+    deactivated: { title: 'Access has been shut off', icon: UserX },
 };
 
 function userCards(stats: UserStats): SectionCard[] {
     const accounts = stats.total === 1 ? 'account' : 'accounts';
 
-    return (Object.keys(statusDescriptions) as UserStatus[]).map((status) => ({
+    return (Object.keys(statusCards) as UserStatus[]).map((status) => ({
+        ...statusCards[status],
         label: userStatuses[status].label,
         value: stats[status].toLocaleString(),
-        badge: {
-            label: `${Math.round((stats[status] / Math.max(stats.total, 1)) * 100)}%`,
-        },
-        title: `Of ${stats.total.toLocaleString()} ${accounts}`,
-        description: statusDescriptions[status],
+        badge: `${Math.round((stats[status] / Math.max(stats.total, 1)) * 100)}%`,
+        description: `${stats[status].toLocaleString()} of ${stats.total.toLocaleString()} ${accounts}`,
         href: usersIndex({ query: { filters: { status: [status] } } }),
     }));
 }
@@ -100,7 +99,7 @@ export default function Dashboard({
         <>
             <Head title="Dashboard" />
 
-            <div className="@container/main flex flex-1 flex-col gap-4 p-4">
+            <div className="@container/main flex flex-1 flex-col gap-4 p-4 md:gap-6 md:py-6 lg:px-6">
                 {auth.can.manageUsers && (
                     <Deferred
                         data="userStats"
@@ -113,7 +112,7 @@ export default function Dashboard({
                 )}
 
                 {auth.can.viewAuditLog && (
-                    <div className="grid items-start gap-4 @3xl/main:grid-cols-2">
+                    <div className="grid items-start gap-4 md:gap-6 @3xl/main:grid-cols-2">
                         <Deferred
                             data={['recentSignIns', 'failedSignIns']}
                             fallback={<ListCardSkeleton />}

@@ -17,7 +17,9 @@ export type SectionCard = {
     /** What the value counts. Also the key of the card. */
     label: string;
     value: ReactNode;
-    badge?: { label: ReactNode; icon?: LucideIcon };
+    /** Shown before the badge label and after the footer title. */
+    icon?: LucideIcon;
+    badge?: ReactNode;
     /** The first line of the footer. */
     title?: ReactNode;
     /** The second, muted line of the footer. */
@@ -28,7 +30,10 @@ export type SectionCard = {
 
 // The columns follow the width of the nearest `@container/main` element.
 const grid =
-    'grid grid-cols-1 gap-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card';
+    'grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card';
+
+// No divider or fill of its own, so the gradient of the card runs through it.
+const footer = 'flex-col items-start gap-1.5 border-t-0 bg-transparent pt-0';
 
 /**
  * A row of headline figures, after the "section cards" of the shadcn dashboard
@@ -62,17 +67,20 @@ export function SectionCards({ cards }: { cards: SectionCard[] }) {
                         {card.badge && (
                             <CardAction>
                                 <Badge variant="outline">
-                                    {card.badge.icon && <card.badge.icon />}
-                                    {card.badge.label}
+                                    {card.icon && <card.icon />}
+                                    {card.badge}
                                 </Badge>
                             </CardAction>
                         )}
                     </CardHeader>
                     {(card.title || card.description) && (
-                        <CardFooter className="flex-col items-start gap-1.5 text-sm">
+                        <CardFooter className={`${footer} text-sm`}>
                             {card.title && (
                                 <div className="line-clamp-1 flex gap-2 font-medium">
                                     {card.title}
+                                    {card.icon && (
+                                        <card.icon className="size-4" />
+                                    )}
                                 </div>
                             )}
                             {card.description && (
@@ -97,7 +105,7 @@ export function SectionCardsSkeleton({ count = 4 }: { count?: number }) {
                         <Skeleton className="h-5 w-24" />
                         <Skeleton className="h-8 w-16" />
                     </CardHeader>
-                    <CardFooter className="flex-col items-start gap-1.5">
+                    <CardFooter className={footer}>
                         <Skeleton className="h-5 w-32" />
                         <Skeleton className="h-5 w-44" />
                     </CardFooter>

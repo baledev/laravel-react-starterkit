@@ -1,0 +1,2 @@
+# Copy to /etc/cron.d/, adjust the path and user. Runs the scheduler: expired record cleanup and database backups.
+* * * * * www-data cd /var/www/app && php artisan schedule:run >> /dev/null 2>&1

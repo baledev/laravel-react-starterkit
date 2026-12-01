@@ -103,9 +103,50 @@ This creates the model, migration, factory, data table index page, create and ed
 - Administrators can deactivate or permanently delete other accounts. Deactivate people who leave, so their records are kept.
 - Users cannot delete their own account. Set `ACCOUNT_SELF_DELETION=true` to allow it.
 - The Audit log and Sign-ins pages show changes to accounts and roles, and who signed in, to roles with the "View audit log" permission. Changes are kept for 365 days (`AUDIT_LOG_RETENTION_DAYS`) and sign-ins for 90 (`SIGN_IN_RETENTION_DAYS`); `0` keeps them forever. They include names, email addresses and IP addresses, also of deleted accounts.
-- Run the scheduler, which deletes expired records, with a cron entry: `* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1`.
-- On every deploy, run `php artisan migrate --force` and `php artisan db:seed --class=RolePermissionSeeder --force`.
-- Build the frontend with `pnpm run build`, and keep a queue worker running (`php artisan queue:work`).
+- On every deploy, run `php artisan migrate --force` and `php artisan db:seed --class=RolePermissionSeeder --force`. `migrate` creates the database first when it does not exist yet.
+
+### With Docker Compose
+
+```bash
+cp .env.example .env    # set APP_KEY, APP_URL, DB_PASSWORD, APP_ENV=production and APP_DEBUG=false
+docker compose up -d --build
+docker compose run --rm app php artisan user:create-admin admin@example.com
+```
+
+`compose.yaml` runs the web server (port `APP_PORT`, default 8080), a queue worker, the scheduler and PostgreSQL. A one-off `migrate` service migrates and seeds the roles on every `up`, before the other services start. Put a reverse proxy with TLS in front, and set `TRUSTED_PROXIES`. To update, pull the code and run `docker compose up -d --build`.
+
+### Without containers
+
+`deploy.sh` pulls the code, installs dependencies, builds the frontend, migrates, seeds the roles, caches the configuration and signals the queue worker to restart, with the application in maintenance mode meanwhile. Two examples in `deploy/` keep the processes running:
+
+- `queue-worker.service`: a systemd unit for `php artisan queue:work`.
+- `scheduler.cron`: the cron entry for `php artisan schedule:run`. The scheduler deletes expired records and makes the daily backup.
+
+### Backups
+
+The scheduler runs `php artisan db:backup` daily at `BACKUP_TIME` (02:00). It writes a `pg_dump` file in custom format to the disk named by `BACKUP_DISK`, in `database/`, and deletes files older than `BACKUP_RETENTION_DAYS` (14; `0` keeps them forever). `pg_dump` must be installed (the Docker image includes it).
+
+The default `backups` disk is `storage/app/backups` on the same server, which does not survive losing the server. Configure an off-server disk such as `s3` in `config/filesystems.php`, set `BACKUP_DISK` to it, and test a restore now and then.
+
+To restore, stop the application and the workers, then restore into an empty database:
+
+```bash
+docker compose stop app queue scheduler    # or: php artisan down
+createdb -U postgres -h HOST restored_db
+pg_restore -U postgres -h HOST --no-owner --dbname=restored_db database-2026-01-01-020000.dump
+# Verify, then point DB_DATABASE at restored_db, or drop the old database and restore under its name.
+docker compose up -d                       # or: php artisan up
+```
+
+With Compose, run these with `docker compose exec postgres` and copy the file in with `docker compose cp`. Backups contain every credential hash and the audit log: store them as carefully as the database.
+
+### Error monitoring
+
+Exceptions go to the `LOG_STACK` channels, `single` by default (`storage/logs/laravel.log`). Options, none required:
+
+- Add a hosted service such as [Sentry](https://docs.sentry.io/platforms/php/guides/laravel/) or [Laravel Nightwatch](https://nightwatch.laravel.com), following its installation guide. Both hook into Laravel's exception handling.
+- Send errors to a chat channel with `LOG_STACK=single,slack` and `LOG_SLACK_WEBHOOK_URL`, which reports `critical` errors and worse unless `LOG_LEVEL` says otherwise.
+- Watch `/up`, the health endpoint, with an uptime monitor, and failed jobs with `php artisan queue:failed`.
 
 ## Contributing
 

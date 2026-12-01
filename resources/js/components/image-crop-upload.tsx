@@ -54,6 +54,7 @@ export function ImageCropUpload({
     const inputRef = useRef<HTMLInputElement>(null);
 
     const [source, setSource] = useState<string | null>(null);
+    const [original, setOriginal] = useState<File | null>(null);
     const [crop, setCrop] = useState({ x: 0, y: 0 });
     const [zoom, setZoom] = useState(1);
     const [area, setArea] = useState<CropArea | null>(null);
@@ -66,6 +67,7 @@ export function ImageCropUpload({
         }
 
         setSource(null);
+        setOriginal(null);
         setCrop({ x: 0, y: 0 });
         setZoom(1);
         setArea(null);
@@ -88,7 +90,23 @@ export function ImageCropUpload({
         }
 
         setFileError(null);
+        setOriginal(file);
         setSource(URL.createObjectURL(file));
+    }
+
+    function upload(file: File) {
+        setProcessing(true);
+
+        router.post(
+            uploadUrl,
+            { [field]: file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onSuccess: close,
+                onFinish: () => setProcessing(false),
+            },
+        );
     }
 
     async function save() {
@@ -99,18 +117,7 @@ export function ImageCropUpload({
         setProcessing(true);
 
         try {
-            const file = await cropImage(source, area, output);
-
-            router.post(
-                uploadUrl,
-                { [field]: file },
-                {
-                    forceFormData: true,
-                    preserveScroll: true,
-                    onSuccess: close,
-                    onFinish: () => setProcessing(false),
-                },
-            );
+            upload(await cropImage(source, area, output));
         } catch {
             setProcessing(false);
             setFileError(t('Choose a JPG, PNG or WebP image up to 2 MB.'));
@@ -222,11 +229,20 @@ export function ImageCropUpload({
                         </Button>
                         <Button
                             type="button"
+                            variant="outline"
+                            disabled={processing || !original}
+                            onClick={() => original && upload(original)}
+                            data-test={`original-${testId}-button`}
+                        >
+                            {t('Use original')}
+                        </Button>
+                        <Button
+                            type="button"
                             disabled={processing || !area}
                             onClick={save}
                             data-test={`save-${testId}-button`}
                         >
-                            {t('Save')}
+                            {t('Crop and save')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

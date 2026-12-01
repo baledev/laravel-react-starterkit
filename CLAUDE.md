@@ -35,7 +35,7 @@ composer ci:check       # what CI runs: frontend check, tsc, composer test
 
 ### This is a starter kit
 
-New projects are made from this repository and renamed with `php artisan app:init`, which rewrites the name in `.env`, `.env.example`, `phpunit.xml`, the CI workflow, `composer.json` and the `README.md` title. A project counts as not yet initialized while `composer.json` is named `InitializeProject::STARTER_PACKAGE`.
+New projects are made from this repository and renamed with `php artisan app:init`, which rewrites the name in `.env`, `.env.example`, `phpunit.xml`, the CI workflow, `composer.json` (including `license`, `proprietary` unless `--license` is given). On the first run only it also deletes the files listed in `InitializeProject::STARTER_FILES` (community files and templates) and replaces `README.md` with a short project README; `LICENSE` is always kept. Do not remove those files from the starter kit repository by hand. A project counts as not yet initialized while `composer.json` is named `InitializeProject::STARTER_PACKAGE`.
 
 - Read the application name from `config('app.name')` (the `name` shared prop in React) instead of writing it into files. When a file must contain the name or something derived from it, teach `app:init` to rewrite it and cover it in `tests/Feature/Console/InitializeProjectTest.php`.
 - The web app manifest is a route in `routes/web.php`, not a file in `public/`.

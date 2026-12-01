@@ -38,7 +38,7 @@ php artisan user:create-admin admin@example.com
 The project is named after its directory.
 
 ```bash
-composer create-project internal/laravel-starterkit my-app --repository='{"type":"vcs","url":"https://github.com/baledev/laravel-react-starterkit.git"}' --stability=dev --remove-vcs
+composer create-project baledev/laravel-react-starterkit my-app --repository='{"type":"vcs","url":"https://github.com/baledev/laravel-react-starterkit.git"}' --stability=dev --remove-vcs
 cd my-app
 ```
 

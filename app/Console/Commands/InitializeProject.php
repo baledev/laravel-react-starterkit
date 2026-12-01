@@ -17,7 +17,7 @@ class InitializeProject extends Command
     /**
      * The Composer package name of a project that has not been initialized yet.
      */
-    public const STARTER_PACKAGE = 'internal/laravel-starterkit';
+    public const STARTER_PACKAGE = 'baledev/laravel-react-starterkit';
 
     /**
      * Execute the console command.

@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "internal/laravel-starterkit",
+    "name": "baledev/laravel-react-starterkit",
     "type": "project",
     "description": "Laravel Starterkit",
     "keywords": [

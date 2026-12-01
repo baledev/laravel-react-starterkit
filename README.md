@@ -48,13 +48,13 @@ Check the database settings in `.env`, then run `composer setup` and `php artisa
 
 ### What `app:init` changes
 
-| File                                         | Change                       |
-| -------------------------------------------- | ---------------------------- |
-| `.env`, `.env.example`                       | `APP_NAME`, `DB_DATABASE`    |
-| `phpunit.xml`, `.github/workflows/tests.yml` | Test database name           |
-| `composer.json`, `composer.lock`             | Package name, description and license |
-| `README.md`                                  | Replaced by a short project README |
-| `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE`, `.github/PULL_REQUEST_TEMPLATE.md` | Removed |
+| File                                                                                                                 | Change                                |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `.env`, `.env.example`                                                                                               | `APP_NAME`, `DB_DATABASE`             |
+| `phpunit.xml`, `.github/workflows/tests.yml`                                                                         | Test database name                    |
+| `composer.json`, `composer.lock`                                                                                     | Package name, description and license |
+| `README.md`                                                                                                          | Replaced by a short project README    |
+| `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE`, `.github/PULL_REQUEST_TEMPLATE.md` | Removed                               |
 
 The license in `composer.json` becomes `proprietary`; pass `--license=MIT` (or another SPDX identifier) to choose another. `LICENSE` stays, as the MIT License requires its notice to remain with the code that comes from this starter kit. The files are only removed and the README only replaced the first time a project is initialized, never by `--force`.
 

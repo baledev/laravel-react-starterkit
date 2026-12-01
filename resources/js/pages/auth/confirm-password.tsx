@@ -46,6 +46,7 @@ export default function ConfirmPassword() {
                             <Button
                                 className="w-full"
                                 disabled={processing}
+                                type="submit"
                                 data-test="confirm-password-button"
                             >
                                 {processing && <Spinner />}

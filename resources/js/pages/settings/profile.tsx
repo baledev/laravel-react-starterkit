@@ -113,6 +113,7 @@ export default function Profile({
                             <div className="flex items-center gap-4">
                                 <Button
                                     disabled={processing}
+                                    type="submit"
                                     data-test="update-profile-button"
                                 >
                                     Save

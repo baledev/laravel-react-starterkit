@@ -12,6 +12,14 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import type { ActivationLink, ManagedUser } from '@/types';
 
+const descriptions: Record<ManagedUser['status'], string> = {
+    active: 'This resets the account. The current password, sessions, two-factor settings and passkeys stop working until the user activates the account again.',
+    pending: 'Any link sent earlier stops working.',
+    expired: 'Any link sent earlier stops working.',
+    deactivated:
+        'This generates a new activation link. The user can log in again after choosing a new password with it.',
+};
+
 export default function RegenerateLinkDialog({
     user,
     onClose,
@@ -34,12 +42,12 @@ export default function RegenerateLinkDialog({
                 {user && (
                     <>
                         <DialogTitle>
-                            Generate a new link for {user.name}?
+                            {user.status === 'deactivated'
+                                ? `Reactivate ${user.name}?`
+                                : `Generate a new link for ${user.name}?`}
                         </DialogTitle>
                         <DialogDescription>
-                            {user.status === 'active'
-                                ? 'This resets the account. The current password, sessions, two-factor settings and passkeys stop working until the user activates the account again.'
-                                : 'Any link sent earlier stops working.'}
+                            {descriptions[user.status]}
                         </DialogDescription>
 
                         <Form

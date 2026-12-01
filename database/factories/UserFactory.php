@@ -33,6 +33,7 @@ class UserFactory extends Factory
             'is_active' => true,
             'activation_token' => null,
             'token_expires_at' => null,
+            'deactivated_at' => null,
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
@@ -59,6 +60,17 @@ class UserFactory extends Factory
             'is_active' => false,
             'activation_token' => User::hashActivationToken($token),
             'token_expires_at' => now()->addDay(),
+        ]);
+    }
+
+    /**
+     * Indicate that an administrator has deactivated the account.
+     */
+    public function deactivated(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => false,
+            'deactivated_at' => now(),
         ]);
     }
 

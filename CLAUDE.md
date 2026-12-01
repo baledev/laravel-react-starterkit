@@ -47,9 +47,13 @@ There is no self-registration, email password reset or email verification: those
 Lifecycle:
 
 1. An admin creates a user at `/admin/users`, or `php artisan user:create-admin {email}` bootstraps or recovers an administrator.
-2. `Actions/Invitations/GenerateActivationLink` is the single way into the pending state. It also revokes the password, sessions, remember token, 2FA and passkeys, so regenerating a link for an active user resets the account. A new kind of credential must be revoked here too.
+2. `Actions/Invitations/GenerateActivationLink` is the single way into the pending state. It revokes every credential, so regenerating a link for an active user resets the account. It is also how a deactivated account is reactivated.
 3. `activation_token` holds only the SHA-256 hash. The plain link exists once, flashed to the UI as `activationLink`.
 4. `Actions/Invitations/ActivateAccount` consumes the token under a row lock and sets `is_active`.
+
+`Actions/Users/DeactivateAccount` shuts an account out: it sets `deactivated_at`, clears `is_active` and any activation link, and revokes every credential. `Actions/Users/RevokeCredentials` (password, sessions, remember token, 2FA, passkeys) is shared by both actions, so a new kind of credential must be revoked there. The status shown for an account (`active`, `deactivated`, `pending`, `expired`) comes from `User::activationStatus()` and its matching `withActivationStatus` scope.
+
+Administrators delete accounts permanently (no soft deletes); deactivation is the way to keep the account of someone who has left. Tables that must keep their history should reference users with a restricting foreign key. Administrators cannot edit, deactivate, delete or reset their own account from `/admin/users`.
 
 `is_active` is enforced in two places: `Fortify::authenticateUsing` (password login) and the `EnsureAccountIsActive` web middleware (existing sessions and passkey login). The column defaults to `false`, so code that creates a usable user outside this flow must set it. The factory defaults to active; use `->pending($token)` for the other state.
 

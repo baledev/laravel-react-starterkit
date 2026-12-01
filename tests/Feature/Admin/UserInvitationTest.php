@@ -19,6 +19,9 @@ dataset('user management requests', [
     'list' => ['get', 'admin.users.index'],
     'create' => ['post', 'admin.users.store'],
     'regenerate' => ['post', 'admin.users.activation-link.store'],
+    'update' => ['put', 'admin.users.update'],
+    'delete' => ['delete', 'admin.users.destroy'],
+    'deactivate' => ['post', 'admin.users.deactivation.store'],
 ]);
 
 it('redirects guests to the login page', function (string $method, string $route) {

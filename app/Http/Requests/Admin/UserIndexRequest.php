@@ -34,7 +34,7 @@ class UserIndexRequest extends DataTableRequest
     {
         return [
             'role' => $this->roleNames(),
-            'status' => ['active', 'pending', 'expired'],
+            'status' => ['active', 'pending', 'expired', 'deactivated'],
         ];
     }
 }

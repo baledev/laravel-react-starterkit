@@ -7,7 +7,7 @@ export default function AppLogo() {
 
     return (
         <>
-            <AppLogoIcon className="size-8 shrink-0 rounded-md object-contain" />
+            <AppLogoIcon className="size-8 shrink-0 object-contain" />
             <div className="ml-1 grid flex-1 text-left text-sm">
                 <span className="truncate leading-tight font-semibold">
                     {name}

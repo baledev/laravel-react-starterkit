@@ -7,6 +7,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 #endif
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 #if sheet
 import Create{{ model }}Sheet from '@/components/create-{{ componentSlug }}-sheet';
 #endif
@@ -26,6 +27,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 #endif
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import i18n from '@/i18n';
 #if sheet
 import { index } from '@/routes/{{ slug }}';
 #endif
@@ -67,15 +69,19 @@ function {{ variable }}Columns(
         {{ tableColumns }}
         column.display({
             id: 'actions',
-            header: () => <span className="sr-only">Actions</span>,
+            header: () => <span className="sr-only">{i18n.t('Actions')}</span>,
             enableHiding: false,
             meta: { className: 'w-12' },
             cell: ({ row }) => (
-                <DataTableRowActions label={`Actions for {{ rowName }}`}>
+                <DataTableRowActions
+                    label={i18n.t('Actions for {{name}}', {
+                        name: {{ rowLabel }},
+                    })}
+                >
 #if sheet
                     <DropdownMenuItem onClick={() => onEdit(row.original)}>
                         <Pencil />
-                        Edit
+                        {i18n.t('Edit')}
                     </DropdownMenuItem>
 #endif
 #if page
@@ -83,7 +89,7 @@ function {{ variable }}Columns(
                         render={<Link href={edit(row.original.id)} />}
                     >
                         <Pencil />
-                        Edit
+                        {i18n.t('Edit')}
                     </DropdownMenuItem>
 #endif
                     <DropdownMenuItem
@@ -91,7 +97,7 @@ function {{ variable }}Columns(
                         onClick={() => onDelete(row.original)}
                     >
                         <Trash2 />
-                        Delete
+                        {i18n.t('Delete')}
                     </DropdownMenuItem>
                 </DataTableRowActions>
             ),
@@ -103,6 +109,7 @@ export default function {{ pluralModel }}Index({
     {{ pluralVariable }},
     query,
 }: Props) {
+    const { t } = useTranslation();
     // The record whose sheet or dialog is open.
 #if sheet
     const [editing, setEditing] = useState<{{ model }} | null>(null);
@@ -121,12 +128,12 @@ export default function {{ pluralModel }}Index({
 
     return (
         <>
-            <Head title="{{ pluralTitle }}" />
+            <Head title={t('{{ pluralTitle }}')} />
 
             <div className="flex flex-col p-4">
                 <Heading
                     title="{{ pluralTitle }}"
-                    description="Manage the {{ plural }}"
+                    description={t('Manage the {{name}}', { name: '{{ plural }}' })}
                 />
 
                 <DataTable
@@ -150,7 +157,7 @@ export default function {{ pluralModel }}Index({
                             render={<Link href={create()} />}
                         >
                             <Plus />
-                            Add {{ singular }}
+                            {t('Add {{name}}', { name: '{{ singular }}' })}
                         </Button>
                     }
 #endif

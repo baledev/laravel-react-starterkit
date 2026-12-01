@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {{ model }}Controller from '@/actions/App/Http/Controllers/{{ model }}Controller';
 import {{ model }}Fields from '@/components/{{ componentSlug }}-fields';
 import { Button } from '@/components/ui/button';
@@ -17,19 +18,20 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 
 export default function Create{{ model }}Sheet() {
+    const { t } = useTranslation();
     const [open, setOpen] = useState(false);
 
     return (
         <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button size="sm" />}>
                 <Plus />
-                Add {{ singular }}
+                {t('Add {{name}}', { name: '{{ singular }}' })}
             </SheetTrigger>
             <SheetContent>
                 <SheetHeader>
-                    <SheetTitle>Add {{ singular }}</SheetTitle>
+                    <SheetTitle>{t('Add {{name}}', { name: '{{ singular }}' })}</SheetTitle>
                     <SheetDescription>
-                        Enter the details of the new {{ singular }}.
+                        {t('Enter the details of the new {{name}}.', { name: '{{ singular }}' })}
                     </SheetDescription>
                 </SheetHeader>
 
@@ -48,12 +50,12 @@ export default function Create{{ model }}Sheet() {
                             <SheetFooter>
                                 <Button type="submit" disabled={processing}>
                                     {processing && <Spinner />}
-                                    Create {{ singular }}
+                                    {t('Create {{name}}', { name: '{{ singular }}' })}
                                 </Button>
                                 <SheetClose
                                     render={<Button variant="outline" />}
                                 >
-                                    Cancel
+                                    {t('Cancel')}
                                 </SheetClose>
                             </SheetFooter>
                         </>

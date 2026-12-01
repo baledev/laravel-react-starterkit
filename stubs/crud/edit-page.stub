@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import {{ model }}Controller from '@/actions/App/Http/Controllers/{{ model }}Controller';
 import {{ model }}Form from '@/components/{{ componentSlug }}-form';
 import Heading from '@/components/heading';
@@ -10,21 +11,25 @@ export default function Edit{{ model }}({
 }: {
     {{ variable }}: {{ model }};
 }) {
+    const { t } = useTranslation();
     return (
         <>
-            <Head title="Edit {{ singular }}" />
+            <Head title={t('Edit {{name}}', { name: '{{ singular }}' })} />
 
             <div className="flex flex-col p-4">
                 <Heading
-                    title="Edit {{ singular }}"
-                    description="Change the details of this {{ singular }}"
+                    title={t('Edit {{name}}', { name: '{{ singular }}' })}
+                    description={t(
+                        'Change the details of this {{name}}',
+                        { name: '{{ singular }}' },
+                    )}
                 />
 
                 <{{ model }}Form
                     key={{{ variable }}.id}
                     action={{{ model }}Controller.update.form({{ variable }}.id)}
                     {{ variable }}={{{ variable }}}
-                    submitLabel="Save changes"
+                    submitLabel={t('Save changes')}
                 />
             </div>
         </>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import InputError from '@/components/input-error';
 #if booleans
 import { Checkbox } from '@/components/ui/checkbox';
@@ -19,6 +20,8 @@ export default function {{ model }}Fields({
     {{ variable }}?: {{ model }};
     errors: Record<string, string | undefined>;
 }) {
+    const { t } = useTranslation();
+
     return (
         <>
             {{ formFields }}

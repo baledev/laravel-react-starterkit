@@ -1,23 +1,28 @@
 import { Head } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import {{ model }}Controller from '@/actions/App/Http/Controllers/{{ model }}Controller';
 import {{ model }}Form from '@/components/{{ componentSlug }}-form';
 import Heading from '@/components/heading';
 import { create, index } from '@/routes/{{ slug }}';
 
 export default function Create{{ model }}() {
+    const { t } = useTranslation();
     return (
         <>
-            <Head title="Add {{ singular }}" />
+            <Head title={t('Add {{name}}', { name: '{{ singular }}' })} />
 
             <div className="flex flex-col p-4">
                 <Heading
-                    title="Add {{ singular }}"
-                    description="Enter the details of the new {{ singular }}"
+                    title={t('Add {{name}}', { name: '{{ singular }}' })}
+                    description={t(
+                        'Enter the details of the new {{name}}',
+                        { name: '{{ singular }}' },
+                    )}
                 />
 
                 <{{ model }}Form
                     action={{{ model }}Controller.store.form()}
-                    submitLabel="Create {{ singular }}"
+                    submitLabel={t('Create {{name}}', { name: '{{ singular }}' })}
                 />
             </div>
         </>

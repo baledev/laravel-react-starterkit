@@ -3,3 +3,8 @@ packages:
 
 publicHoistPattern:
     - '@inertiajs/core'
+
+overrides:
+    vite: 'npm:@voidzero-dev/vite-plus-core@8.3.8001'
+
+ignoreScripts: true

@@ -119,10 +119,6 @@ class UserController extends Controller
         DB::transaction(function () use ($request, $user): void {
             $user->fill($request->safe()->only(['name', 'email']));
 
-            if ($user->isDirty('email')) {
-                $user->email_verified_at = null;
-            }
-
             $user->save();
             $user->syncRoles($request->validated('role'));
         });

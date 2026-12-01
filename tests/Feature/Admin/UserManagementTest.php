@@ -28,19 +28,17 @@ it('updates the name, email address and role of an account', function () {
 
     expect($user->only(['name', 'email']))->toBe(['name' => 'Budi Santoso', 'email' => 'budi@example.com'])
         ->and($user->getRoleNames()->all())->toBe(['admin'])
-        ->and($user->email_verified_at)->toBeNull()
         ->and($user->is_active)->toBeTrue();
 });
 
-it('keeps the verification when the email address is unchanged', function () {
+it('updates the name when the email address is unchanged', function () {
     $user = User::factory()->create(['email' => 'budi@example.com'])->assignRole('staff');
 
     $this->actingAs($this->admin)
         ->put(route('admin.users.update', $user), ['name' => 'Budi', 'email' => 'budi@example.com', 'role' => 'staff'])
         ->assertSessionHasNoErrors();
 
-    expect($user->refresh()->name)->toBe('Budi')
-        ->and($user->email_verified_at)->not->toBeNull();
+    expect($user->refresh()->name)->toBe('Budi');
 });
 
 it('rejects invalid changes', function (array $input, string $field) {

@@ -1,0 +1,182 @@
+#if sheet
+import { Head } from '@inertiajs/react';
+import { Pencil, Trash2 } from 'lucide-react';
+#endif
+#if page
+import { Head, Link } from '@inertiajs/react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+#endif
+import { useMemo, useState } from 'react';
+#if sheet
+import Create{{ model }}Sheet from '@/components/create-{{ componentSlug }}-sheet';
+#endif
+import { DataTable } from '@/components/data-table/data-table';
+import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
+import { DataTableRowActions } from '@/components/data-table/data-table-row-actions';
+import { createDataTableColumnHelper } from '@/components/data-table/features';
+import Delete{{ model }}Dialog from '@/components/delete-{{ componentSlug }}-dialog';
+#if sheet
+import Edit{{ model }}Sheet from '@/components/edit-{{ componentSlug }}-sheet';
+#endif
+import Heading from '@/components/heading';
+#if booleans
+import { Badge } from '@/components/ui/badge';
+#endif
+#if page
+import { Button } from '@/components/ui/button';
+#endif
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+#if sheet
+import { index } from '@/routes/{{ slug }}';
+#endif
+#if page
+import { create, edit, index } from '@/routes/{{ slug }}';
+#endif
+#if booleans
+import type {
+    DataTableFilter,
+    DataTableQuery,
+    Paginated,
+    {{ model }},
+} from '@/types';
+#endif
+#if plain
+import type { DataTableQuery, Paginated, {{ model }} } from '@/types';
+#endif
+
+type Props = {
+    {{ pluralVariable }}: Paginated<{{ model }}>;
+    query: DataTableQuery;
+};
+
+const column = createDataTableColumnHelper<{{ model }}>();
+#if booleans
+
+const filters: DataTableFilter[] = [
+    {{ tableFilters }}
+];
+#endif
+
+function {{ variable }}Columns(
+#if sheet
+    onEdit: ({{ variable }}: {{ model }}) => void,
+#endif
+    onDelete: ({{ variable }}: {{ model }}) => void,
+) {
+    return column.columns([
+        {{ tableColumns }}
+        column.display({
+            id: 'actions',
+            header: () => <span className="sr-only">Actions</span>,
+            enableHiding: false,
+            meta: { className: 'w-12' },
+            cell: ({ row }) => (
+                <DataTableRowActions label={`Actions for {{ rowName }}`}>
+#if sheet
+                    <DropdownMenuItem onClick={() => onEdit(row.original)}>
+                        <Pencil />
+                        Edit
+                    </DropdownMenuItem>
+#endif
+#if page
+                    <DropdownMenuItem
+                        render={<Link href={edit(row.original.id)} />}
+                    >
+                        <Pencil />
+                        Edit
+                    </DropdownMenuItem>
+#endif
+                    <DropdownMenuItem
+                        variant="destructive"
+                        onClick={() => onDelete(row.original)}
+                    >
+                        <Trash2 />
+                        Delete
+                    </DropdownMenuItem>
+                </DataTableRowActions>
+            ),
+        }),
+    ]);
+}
+
+export default function {{ pluralModel }}Index({
+    {{ pluralVariable }},
+    query,
+}: Props) {
+    // The record whose sheet or dialog is open.
+#if sheet
+    const [editing, setEditing] = useState<{{ model }} | null>(null);
+#endif
+    const [deleting, setDeleting] = useState<{{ model }} | null>(null);
+
+    const columns = useMemo(
+#if sheet
+        () => {{ variable }}Columns(setEditing, setDeleting),
+#endif
+#if page
+        () => {{ variable }}Columns(setDeleting),
+#endif
+        [],
+    );
+
+    return (
+        <>
+            <Head title="{{ pluralTitle }}" />
+
+            <div className="flex flex-col p-4">
+                <Heading
+                    title="{{ pluralTitle }}"
+                    description="Manage the {{ plural }}"
+                />
+
+                <DataTable
+                    columns={columns}
+                    paginator={{{ pluralVariable }}}
+                    query={query}
+#if searchable
+                    searchPlaceholder="{{ searchPlaceholder }}"
+#endif
+#if booleans
+                    filters={filters}
+#endif
+#if sheet
+                    actions={<Create{{ model }}Sheet />}
+#endif
+#if page
+                    actions={
+                        <Button
+                            size="sm"
+                            nativeButton={false}
+                            render={<Link href={create()} />}
+                        >
+                            <Plus />
+                            Add {{ singular }}
+                        </Button>
+                    }
+#endif
+                />
+            </div>
+#if sheet
+
+            <Edit{{ model }}Sheet
+                {{ variable }}={editing}
+                onClose={() => setEditing(null)}
+            />
+#endif
+
+            <Delete{{ model }}Dialog
+                {{ variable }}={deleting}
+                onClose={() => setDeleting(null)}
+            />
+        </>
+    );
+}
+
+{{ pluralModel }}Index.layout = {
+    breadcrumbs: [
+        {
+            title: '{{ pluralTitle }}',
+            href: index(),
+        },
+    ],
+};

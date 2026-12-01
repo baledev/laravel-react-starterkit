@@ -1,0 +1,83 @@
+import { Form } from '@inertiajs/react';
+import {{ model }}Controller from '@/actions/App/Http/Controllers/{{ model }}Controller';
+import {{ model }}Fields from '@/components/{{ componentSlug }}-fields';
+import { Button } from '@/components/ui/button';
+import {
+    Sheet,
+    SheetClose,
+    SheetContent,
+    SheetDescription,
+    SheetFooter,
+    SheetHeader,
+    SheetTitle,
+} from '@/components/ui/sheet';
+import { Spinner } from '@/components/ui/spinner';
+import type { {{ model }} } from '@/types';
+
+export default function Edit{{ model }}Sheet({
+    {{ variable }},
+    onClose,
+}: {
+    {{ variable }}: {{ model }} | null;
+    onClose: () => void;
+}) {
+    return (
+        <Sheet
+            open={{{ variable }} !== null}
+            onOpenChange={(open) => {
+                if (!open) {
+                    onClose();
+                }
+            }}
+        >
+            <SheetContent>
+                {{{ variable }} && (
+                    <>
+                        <SheetHeader>
+                            <SheetTitle>Edit {{ singular }}</SheetTitle>
+                            <SheetDescription>
+                                Change the details of this {{ singular }}.
+                            </SheetDescription>
+                        </SheetHeader>
+
+                        <Form
+                            key={{{ variable }}.id}
+                            {...{{ model }}Controller.update.form({{ variable }}.id)}
+                            options={{ preserveScroll: true }}
+                            onSuccess={onClose}
+                            className="flex min-h-0 flex-1 flex-col"
+                        >
+                            {({ processing, errors }) => (
+                                <>
+                                    <div className="grid flex-1 auto-rows-min gap-6 overflow-y-auto px-4">
+                                        <{{ model }}Fields
+                                            {{ variable }}={{{ variable }}}
+                                            errors={errors}
+                                        />
+                                    </div>
+
+                                    <SheetFooter>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
+                                            {processing && <Spinner />}
+                                            Save changes
+                                        </Button>
+                                        <SheetClose
+                                            render={
+                                                <Button variant="outline" />
+                                            }
+                                        >
+                                            Cancel
+                                        </SheetClose>
+                                    </SheetFooter>
+                                </>
+                            )}
+                        </Form>
+                    </>
+                )}
+            </SheetContent>
+        </Sheet>
+    );
+}

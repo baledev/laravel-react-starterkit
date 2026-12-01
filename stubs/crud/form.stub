@@ -1,0 +1,45 @@
+import { Form, Link } from '@inertiajs/react';
+import type { ComponentProps } from 'react';
+import {{ model }}Fields from '@/components/{{ componentSlug }}-fields';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { index } from '@/routes/{{ slug }}';
+import type { {{ model }} } from '@/types';
+
+/** The form of the {{ singular }}, shared by the create and edit pages. */
+export default function {{ model }}Form({
+    action,
+    {{ variable }},
+    submitLabel,
+}: {
+    action: Pick<ComponentProps<typeof Form>, 'action' | 'method'>;
+    {{ variable }}?: {{ model }};
+    submitLabel: string;
+}) {
+    return (
+        <Form {...action} className="max-w-xl space-y-6">
+            {({ processing, errors }) => (
+                <>
+                    <{{ model }}Fields
+                        {{ variable }}={{{ variable }}}
+                        errors={errors}
+                    />
+
+                    <div className="flex items-center gap-2">
+                        <Button type="submit" disabled={processing}>
+                            {processing && <Spinner />}
+                            {submitLabel}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            nativeButton={false}
+                            render={<Link href={index()} />}
+                        >
+                            Cancel
+                        </Button>
+                    </div>
+                </>
+            )}
+        </Form>
+    );
+}

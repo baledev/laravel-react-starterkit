@@ -14,17 +14,23 @@ class GeneratePermissionTypes extends Command
 {
     /**
      * Get the contents of the generated file.
+     *
+     * @param  list<string>|null  $keys  The permission keys, defaulting to those of the enum.
      */
-    public static function contents(): string
+    public static function contents(?array $keys = null): string
     {
+        $keys ??= array_map(fn (Permission $permission): string => $permission->key(), Permission::cases());
+
         $lines = [
             '// Generated from app/Enums/Permission.php by `php artisan permissions:types`. Do not edit.',
             'export type Can = {',
-            ...array_map(fn (Permission $permission): string => "    {$permission->key()}: boolean;", Permission::cases()),
+            ...array_map(fn (string $key): string => "    {$key}: boolean;", $keys),
             '};',
         ];
 
-        return implode("\n", $lines)."\n";
+        return implode('
+', $lines).'
+';
     }
 
     /**

@@ -1,0 +1,8 @@
+<?php
+
+namespace App\Http\Requests;
+
+/**
+ * The {{ singular }} is edited with the same fields and rules it is created with.
+ */
+class Update{{ model }}Request extends Store{{ model }}Request {}

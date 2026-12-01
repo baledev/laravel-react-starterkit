@@ -83,6 +83,16 @@ Seeding in the `local` environment (`php artisan db:seed`) creates the administr
 
 Conventions are described in `CLAUDE.md`.
 
+### Generate a resource
+
+```bash
+php artisan make:crud PurchaseOrder --fields="number,total:decimal?,is_urgent:boolean" --form=sheet
+php artisan migrate
+php artisan db:seed --class=RolePermissionSeeder
+```
+
+This creates the model, migration, factory, data table index page, create and edit forms (in a sheet, or on their own pages with `--form=page`), delete dialog, permission, sidebar link and Pest tests, following the conventions in `CLAUDE.md`. Field types are `string`, `text`, `integer`, `decimal`, `boolean` and `date`; add `?` to make a field optional. The stubs are in `stubs/crud`.
+
 ## Deployment
 
 - Set `APP_ENV=production`, `APP_DEBUG=false` and `APP_URL`.

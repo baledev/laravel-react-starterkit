@@ -1,0 +1,12 @@
+<?php
+
+namespace App\Http\Requests;
+
+class {{ model }}IndexRequest extends DataTableRequest
+{
+    protected function sortableColumns(): array
+    {
+        return [{{ sortableColumns }}];
+    }
+    {{ filterOptions }}
+}

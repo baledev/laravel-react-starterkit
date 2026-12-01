@@ -45,5 +45,5 @@ export type ManagedUser = {
     name: string;
     email: string;
     roles: string[];
-    status: 'active' | 'pending' | 'expired';
+    status: 'active' | 'pending' | 'expired' | 'deactivated';
 };

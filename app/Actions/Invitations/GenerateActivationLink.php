@@ -2,6 +2,7 @@
 
 namespace App\Actions\Invitations;
 
+use App\Actions\Users\RevokeCredentials;
 use App\Exceptions\LastAdministratorException;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -10,11 +11,13 @@ use Illuminate\Support\Str;
 
 class GenerateActivationLink
 {
+    public function __construct(private RevokeCredentials $revokeCredentials) {}
+
     /**
      * Put the account into the pending state and create a new activation link.
+     * This also reactivates a deactivated account.
      *
-     * Every existing way into the account is revoked: the password, active
-     * sessions, the "remember me" cookie, two-factor settings and passkeys.
+     * Every existing way into the account is revoked (see RevokeCredentials).
      * Only the hash of the token is stored, so the link cannot be shown again.
      *
      * The host and protocol of the link follow the current request, or
@@ -34,26 +37,15 @@ class GenerateActivationLink
 
         DB::transaction(function () use ($user, $token, $expiresAt, $isRecovery): void {
             $user->forceFill([
-                'password' => Str::random(40),
-                'remember_token' => Str::random(60),
                 'is_active' => false,
+                'deactivated_at' => null,
                 'activation_token' => User::hashActivationToken($token),
                 'token_expires_at' => $expiresAt,
-                'two_factor_secret' => null,
-                'two_factor_recovery_codes' => null,
-                'two_factor_confirmed_at' => null,
             ]);
 
             $isRecovery ? $user->saveWithoutAdministratorCheck() : $user->save();
 
-            $user->passkeys()->delete();
-
-            if (config('session.driver') === 'database') {
-                DB::connection(config('session.connection'))
-                    ->table(config()->string('session.table'))
-                    ->where('user_id', $user->getKey())
-                    ->delete();
-            }
+            $this->revokeCredentials->handle($user);
         });
 
         return [

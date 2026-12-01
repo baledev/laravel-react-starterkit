@@ -25,6 +25,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property bool $is_active
  * @property string|null $activation_token SHA-256 hash of the token in the activation link
  * @property Carbon|null $token_expires_at
+ * @property Carbon|null $deactivated_at
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -50,12 +51,16 @@ class User extends Authenticatable implements PasskeyUser
     /**
      * Get the activation state of the account.
      *
-     * @return 'active'|'pending'|'expired'
+     * @return 'active'|'deactivated'|'pending'|'expired'
      */
     public function activationStatus(): string
     {
         if ($this->is_active) {
             return 'active';
+        }
+
+        if ($this->deactivated_at !== null) {
+            return 'deactivated';
         }
 
         return $this->token_expires_at?->isFuture() ? 'pending' : 'expired';
@@ -88,8 +93,9 @@ class User extends Authenticatable implements PasskeyUser
                 $query->orWhere(function (Builder $query) use ($status): void {
                     match ($status) {
                         'active' => $query->where('is_active', true),
-                        'pending' => $query->where('is_active', false)->where('token_expires_at', '>', now()),
-                        'expired' => $query->where('is_active', false)->where(fn (Builder $query) => $query
+                        'deactivated' => $query->where('is_active', false)->whereNotNull('deactivated_at'),
+                        'pending' => $query->where('is_active', false)->whereNull('deactivated_at')->where('token_expires_at', '>', now()),
+                        'expired' => $query->where('is_active', false)->whereNull('deactivated_at')->where(fn (Builder $query) => $query
                             ->whereNull('token_expires_at')
                             ->orWhere('token_expires_at', '<=', now())),
                         default => $query->whereRaw('false'),
@@ -111,6 +117,7 @@ class User extends Authenticatable implements PasskeyUser
             'password' => 'hashed',
             'is_active' => 'boolean',
             'token_expires_at' => 'datetime',
+            'deactivated_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }

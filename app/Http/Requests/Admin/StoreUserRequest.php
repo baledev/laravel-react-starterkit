@@ -31,8 +31,16 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            ...$this->profileRules(),
+            ...$this->profileRules($this->ignoredUserId()),
             'role' => ['required', 'string', Rule::exists(Role::class, 'name')->where('guard_name', 'web')],
         ];
+    }
+
+    /**
+     * Get the account whose own email address does not count as taken.
+     */
+    protected function ignoredUserId(): ?int
+    {
+        return null;
     }
 }

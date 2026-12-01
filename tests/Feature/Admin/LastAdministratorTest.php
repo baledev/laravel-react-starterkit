@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Invitations\GenerateActivationLink;
+use App\Actions\Users\DeactivateAccount;
 use App\Exceptions\LastAdministratorException;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
@@ -14,6 +15,7 @@ dataset('changes that remove an administrator', [
     'delete' => [fn (User $user) => $user->delete()],
     'deactivate' => [fn (User $user) => $user->forceFill(['is_active' => false])->save()],
     'regenerate the activation link' => [fn (User $user) => app(GenerateActivationLink::class)->handle($user)],
+    'deactivate the account' => [fn (User $user) => app(DeactivateAccount::class)->handle($user)],
     'remove the role' => [fn (User $user) => $user->removeRole('admin')],
     'replace the role' => [fn (User $user) => $user->syncRoles('staff')],
 ]);

@@ -1,5 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
-import { Link2 } from 'lucide-react';
+import { Link2, Pencil, Trash2, UserCheck, UserX } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import ActivationLinkDialog from '@/components/activation-link-dialog';
 import CreateUserSheet from '@/components/create-user-sheet';
@@ -7,10 +7,16 @@ import { DataTable } from '@/components/data-table/data-table';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import { DataTableRowActions } from '@/components/data-table/data-table-row-actions';
 import { createDataTableColumnHelper } from '@/components/data-table/features';
+import DeactivateUserDialog from '@/components/deactivate-user-dialog';
+import DeleteUserDialog from '@/components/delete-user-dialog';
+import EditUserSheet from '@/components/edit-user-sheet';
 import Heading from '@/components/heading';
 import RegenerateLinkDialog from '@/components/regenerate-link-dialog';
 import { Badge } from '@/components/ui/badge';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import {
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { index } from '@/routes/admin/users';
 import type {
     ActivationLink,
@@ -30,13 +36,16 @@ const statuses = {
     active: { label: 'Active', variant: 'default' },
     pending: { label: 'Pending', variant: 'secondary' },
     expired: { label: 'Link expired', variant: 'destructive' },
+    deactivated: { label: 'Deactivated', variant: 'outline' },
 } as const;
 
 const column = createDataTableColumnHelper<ManagedUser>();
 
+type RowAction = 'edit' | 'regenerate' | 'deactivate' | 'delete';
+
 function userColumns(
     currentUserId: number,
-    onRegenerate: (user: ManagedUser) => void,
+    onAction: (action: RowAction, user: ManagedUser) => void,
 ) {
     return column.columns([
         column.accessor('name', {
@@ -82,10 +91,44 @@ function userColumns(
                         label={`Actions for ${row.original.name}`}
                     >
                         <DropdownMenuItem
-                            onClick={() => onRegenerate(row.original)}
+                            onClick={() => onAction('edit', row.original)}
                         >
-                            <Link2 />
-                            Regenerate link
+                            <Pencil />
+                            Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            onClick={() => onAction('regenerate', row.original)}
+                        >
+                            {row.original.status === 'deactivated' ? (
+                                <>
+                                    <UserCheck />
+                                    Reactivate
+                                </>
+                            ) : (
+                                <>
+                                    <Link2 />
+                                    Regenerate link
+                                </>
+                            )}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        {row.original.status !== 'deactivated' && (
+                            <DropdownMenuItem
+                                variant="destructive"
+                                onClick={() =>
+                                    onAction('deactivate', row.original)
+                                }
+                            >
+                                <UserX />
+                                Deactivate
+                            </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem
+                            variant="destructive"
+                            onClick={() => onAction('delete', row.original)}
+                        >
+                            <Trash2 />
+                            Delete
                         </DropdownMenuItem>
                     </DataTableRowActions>
                 ),
@@ -98,11 +141,20 @@ export default function UsersIndex({ users, query, roles }: Props) {
     const [activationLink, setActivationLink] = useState<ActivationLink | null>(
         null,
     );
-    const [userToRegenerate, setUserToRegenerate] =
-        useState<ManagedUser | null>(null);
+    // The row action whose sheet or dialog is open.
+    const [selected, setSelected] = useState<{
+        action: RowAction;
+        user: ManagedUser;
+    } | null>(null);
+    const userFor = (action: RowAction) =>
+        selected?.action === action ? selected.user : null;
+    const closeSelected = () => setSelected(null);
 
     const columns = useMemo(
-        () => userColumns(auth.user.id, setUserToRegenerate),
+        () =>
+            userColumns(auth.user.id, (action, user) =>
+                setSelected({ action, user }),
+            ),
         [auth.user.id],
     );
 
@@ -150,10 +202,26 @@ export default function UsersIndex({ users, query, roles }: Props) {
                 />
             </div>
 
+            <EditUserSheet
+                user={userFor('edit')}
+                roles={roles}
+                onClose={closeSelected}
+            />
+
             <RegenerateLinkDialog
-                user={userToRegenerate}
-                onClose={() => setUserToRegenerate(null)}
+                user={userFor('regenerate')}
+                onClose={closeSelected}
                 onGenerated={setActivationLink}
+            />
+
+            <DeactivateUserDialog
+                user={userFor('deactivate')}
+                onClose={closeSelected}
+            />
+
+            <DeleteUserDialog
+                user={userFor('delete')}
+                onClose={closeSelected}
             />
 
             <ActivationLinkDialog

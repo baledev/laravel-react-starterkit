@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Invitations\GenerateActivationLink;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Http\Requests\Admin\UserIndexRequest;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -73,6 +75,43 @@ class UserController extends Controller
         ]);
 
         // Back to the list as it was, keeping its search, filters and page.
+        return back();
+    }
+
+    /**
+     * Change the name, email address and role of an account.
+     */
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
+    {
+        abort_if($user->is($request->user()), 403, __('You cannot edit your own account here.'));
+
+        DB::transaction(function () use ($request, $user): void {
+            $user->fill($request->safe()->only(['name', 'email']));
+
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+
+            $user->save();
+            $user->syncRoles($request->validated('role'));
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('User updated.')]);
+
+        return back();
+    }
+
+    /**
+     * Permanently delete an account.
+     */
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        abort_if($user->is($request->user()), 403, __('You cannot delete your own account here.'));
+
+        $user->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('User deleted.')]);
+
         return back();
     }
 }

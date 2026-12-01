@@ -6,9 +6,19 @@ Entries marked **Upgrade** need a step in a project that was made from the start
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Added
 
 - `CHANGELOG.md`, tagged releases and instructions for applying upstream changes to a derived project.
+- General settings page with a logo, application name and company name, shown in the sidebar. It is gated by the new `manage-settings` permission. **Upgrade:** run `php artisan migrate`, `php artisan permissions:types` and `php artisan db:seed --class=RolePermissionSeeder`.
+- Profile photo with a crop preview, shown in the sidebar and header. **Upgrade:** run `php artisan migrate`.
+- Dark and light theme toggle in the header and on the sign-in pages.
+
+### Changed
+
+- Applied a new shadcn preset (restyled components, theme variables and the Inter font) and replaced `lucide-react` with `@tabler/icons-react`, including in the `make:crud` stubs. **Upgrade:** run `pnpm install`; code that imports from `lucide-react` needs Tabler icons instead.
+- Commit messages are written in English.
 
 ## [0.1.0] - 2026-12-02
 
@@ -38,5 +48,6 @@ First tagged release.
 
 - Self-registration, email password reset and email verification.
 
-[Unreleased]: https://github.com/baledev/laravel-react-starterkit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/baledev/laravel-react-starterkit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/baledev/laravel-react-starterkit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/baledev/laravel-react-starterkit/releases/tag/v0.1.0

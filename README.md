@@ -48,12 +48,15 @@ Check the database settings in `.env`, then run `composer setup` and `php artisa
 
 ### What `app:init` changes
 
-| File                                         | Change                       |
-| -------------------------------------------- | ---------------------------- |
-| `.env`, `.env.example`                       | `APP_NAME`, `DB_DATABASE`    |
-| `phpunit.xml`, `.github/workflows/tests.yml` | Test database name           |
-| `composer.json`, `composer.lock`             | Package name and description |
-| `README.md`                                  | Title                        |
+| File                                                                                                                 | Change                                |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `.env`, `.env.example`                                                                                               | `APP_NAME`, `DB_DATABASE`             |
+| `phpunit.xml`, `.github/workflows/tests.yml`                                                                         | Test database name                    |
+| `composer.json`, `composer.lock`                                                                                     | Package name, description and license |
+| `README.md`                                                                                                          | Replaced by a short project README    |
+| `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE`, `.github/PULL_REQUEST_TEMPLATE.md` | Removed                               |
+
+The license in `composer.json` becomes `proprietary`; pass `--license=MIT` (or another SPDX identifier) to choose another. `LICENSE` stays, as the MIT License requires its notice to remain with the code that comes from this starter kit. The files are only removed and the README only replaced the first time a project is initialized, never by `--force`.
 
 The page title, sidebar, web app manifest, mail sender, cache prefix and session cookie follow `APP_NAME`.
 
@@ -62,9 +65,8 @@ Options: `--package=vendor/name` sets the Composer package name, and `--force` r
 ### After initializing
 
 - Replace `logo.svg`, the favicons and the `web-app-manifest-*.png` icons in `public/`.
-- Rewrite this README for the new project.
-- Remove or replace the files that describe this repository: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE` and `.github/PULL_REQUEST_TEMPLATE.md`.
-- Set the `license` field in `composer.json` for your project. Keep the notice in `LICENSE` for the code that comes from this starter kit, as the MIT License requires.
+- Extend the generated README, and add your own `SECURITY.md` or issue templates if the project needs them.
+- Keep the notice in `LICENSE`; you may add your own copyright line.
 
 ## Development
 

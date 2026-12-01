@@ -1,3 +1,5 @@
+import type { Can } from './permissions';
+
 export type User = {
     id: number;
     name: string;
@@ -12,9 +14,7 @@ export type User = {
 
 export type Auth = {
     user: User;
-    can: {
-        manageUsers: boolean;
-    };
+    can: Can;
 };
 
 export type ActivationLink = {
@@ -46,4 +46,27 @@ export type ManagedUser = {
     email: string;
     roles: string[];
     status: 'active' | 'pending' | 'expired' | 'deactivated';
+};
+
+export type ManagedRole = {
+    id: number;
+    name: string;
+    isAdministrator: boolean;
+    permissions: string[];
+};
+
+export type ListedRole = {
+    id: number;
+    name: string;
+    /** Labels of the permissions. */
+    permissions: string[];
+    usersCount: number;
+};
+
+export type PermissionOption = {
+    value: string;
+    label: string;
+    description: string;
+    /** Always granted, so it cannot be unticked. */
+    locked: boolean;
 };

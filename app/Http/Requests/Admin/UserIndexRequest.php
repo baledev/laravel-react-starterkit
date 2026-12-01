@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\DataTableRequest;
-use Spatie\Permission\Models\Role;
+use App\Models\Role;
 
 class UserIndexRequest extends DataTableRequest
 {

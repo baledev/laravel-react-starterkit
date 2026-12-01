@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
                     $permission->key() => $request->user()?->can($permission->value) ?? false,
                 ]),
             ],
+            'unreadNotifications' => fn (): int => $request->user()?->unreadNotifications()->count() ?? 0,
             'locale' => app()->getLocale(),
             'locales' => collect(SupportedLocale::cases())->map(fn (SupportedLocale $locale): array => [
                 'value' => $locale->value,

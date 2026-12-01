@@ -17,9 +17,10 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import ImportUsersSheet from '@/components/import-users-sheet';
 import i18n from '@/i18n';
 import { userStatuses } from '@/lib/user-statuses';
-import { index } from '@/routes/admin/users';
+import { exportMethod, index } from '@/routes/admin/users';
 import type {
     ActivationLink,
     DataTableFilter,
@@ -192,11 +193,15 @@ export default function UsersIndex({ users, query, roles }: Props) {
                     query={query}
                     searchPlaceholder="Search name or email..."
                     filters={filters}
+                    exportUrl={exportMethod().url}
                     actions={
-                        <CreateUserSheet
-                            roles={roles}
-                            onCreated={setActivationLink}
-                        />
+                        <>
+                            <ImportUsersSheet />
+                            <CreateUserSheet
+                                roles={roles}
+                                onCreated={setActivationLink}
+                            />
+                        </>
                     }
                 />
             </div>

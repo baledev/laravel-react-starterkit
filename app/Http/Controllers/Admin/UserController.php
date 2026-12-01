@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Exports\StreamSpreadsheet;
 use App\Actions\Invitations\GenerateActivationLink;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class UserController extends Controller
 {
@@ -23,18 +25,8 @@ class UserController extends Controller
      */
     public function index(UserIndexRequest $request): Response
     {
-        $search = $request->search();
-        $roles = $request->selected('role');
-        $statuses = $request->selected('status');
-
         return Inertia::render('admin/users/index', [
-            'users' => User::query()
-                ->with('roles:id,name')
-                ->when($search !== '', fn (Builder $query) => $query->whereAny(['name', 'email'], 'ilike', $request->searchPattern()))
-                ->when($roles !== [], fn (Builder $query) => $query->whereHas('roles', fn (Builder $query) => $query->whereIn('name', $roles)))
-                ->when($statuses !== [], fn (Builder $query) => $query->withActivationStatus($statuses))
-                ->orderBy($request->sortColumn(), $request->sortDirection())
-                ->orderBy('id')
+            'users' => $this->filteredUsers($request)
                 ->paginate($request->perPage())
                 ->withQueryString()
                 ->through(fn (User $user): array => [
@@ -47,6 +39,45 @@ class UserController extends Controller
             'query' => $request->tableState(),
             'roles' => $request->roleNames(),
         ]);
+    }
+
+    /**
+     * Download every account matching the search, filters and sorting of the table.
+     */
+    public function export(UserIndexRequest $request, StreamSpreadsheet $streamSpreadsheet): StreamedResponse
+    {
+        $users = $this->filteredUsers($request)->lazy(500)->map(fn (User $user): array => [
+            $user->name,
+            $user->email,
+            $user->roles->pluck('name')->implode(', '),
+            __(ucfirst($user->activationStatus())),
+        ]);
+
+        return $streamSpreadsheet->handle(
+            'users-'.now()->format('Y-m-d').'.xlsx',
+            [__('Name'), __('Email address'), __('Role'), __('Status')],
+            $users,
+        );
+    }
+
+    /**
+     * Get the accounts matching the search, filters and sorting of the table.
+     *
+     * @return Builder<User>
+     */
+    private function filteredUsers(UserIndexRequest $request): Builder
+    {
+        $search = $request->search();
+        $roles = $request->selected('role');
+        $statuses = $request->selected('status');
+
+        return User::query()
+            ->with('roles:id,name')
+            ->when($search !== '', fn (Builder $query) => $query->whereAny(['name', 'email'], 'ilike', $request->searchPattern()))
+            ->when($roles !== [], fn (Builder $query) => $query->whereHas('roles', fn (Builder $query) => $query->whereIn('name', $roles)))
+            ->when($statuses !== [], fn (Builder $query) => $query->withActivationStatus($statuses))
+            ->orderBy($request->sortColumn(), $request->sortDirection())
+            ->orderBy('id');
     }
 
     /**

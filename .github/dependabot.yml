@@ -10,3 +10,40 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 5
+    groups:
+      composer-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+      composer-major:
+        update-types:
+          - "major"
+
+  # Dependabot reads pnpm-lock.yaml through the npm ecosystem.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 5
+    groups:
+      npm-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+      npm-major:
+        update-types:
+          - "major"
+    ignore:
+      # `vite` is an alias for @voidzero-dev/vite-plus-core, pinned in package.json
+      # and in the `overrides` of pnpm-workspace.yaml. It moves together with
+      # `vite-plus`, so bump all three by hand to keep them in step.
+      - dependency-name: "vite"
+      - dependency-name: "vite-plus"

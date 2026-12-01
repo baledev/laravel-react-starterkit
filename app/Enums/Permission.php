@@ -15,6 +15,7 @@ enum Permission: string
     case ManageUsers = 'manage-users';
     case ManageRoles = 'manage-roles';
     case ViewAuditLog = 'view-audit-log';
+    case ManageSettings = 'manage-settings';
 
     /**
      * Get the permissions needed to manage access, which the administrator role cannot lose.
@@ -40,6 +41,7 @@ enum Permission: string
             self::ManageUsers => __('Manage users'),
             self::ManageRoles => __('Manage roles'),
             self::ViewAuditLog => __('View audit log'),
+            self::ManageSettings => __('Manage settings'),
         };
     }
 
@@ -49,6 +51,7 @@ enum Permission: string
             self::ManageUsers => __('Create, edit, deactivate and delete accounts, and choose their role.'),
             self::ManageRoles => __('Create and edit roles, and choose their permissions.'),
             self::ViewAuditLog => __('See the changes to accounts and roles, and who signed in.'),
+            self::ManageSettings => __('Change the logo, application name and company details.'),
         };
     }
 }

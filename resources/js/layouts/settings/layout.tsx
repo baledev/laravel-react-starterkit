@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
 import { buttonVariants } from '@/components/ui/button';
@@ -7,12 +7,18 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from 'cn';
 import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
+import { edit as editGeneral } from '@/routes/general';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
 import { useTranslation } from 'react-i18next';
 
 const sidebarNavItems: NavItem[] = [
+    {
+        title: 'General',
+        href: editGeneral(),
+        icon: null,
+    },
     {
         title: 'Profile',
         href: edit(),
@@ -33,6 +39,10 @@ const sidebarNavItems: NavItem[] = [
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const { t } = useTranslation();
+    const { auth } = usePage().props;
+    const items = sidebarNavItems.filter(
+        (item) => item.title !== 'General' || auth.can.manageSettings,
+    );
 
     return (
         <div className="px-4 py-6">
@@ -47,7 +57,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         className="flex flex-col space-y-1 space-x-0"
                         aria-label={t('Settings')}
                     >
-                        {sidebarNavItems.map((item, index) => (
+                        {items.map((item, index) => (
                             <Link
                                 key={`${toUrl(item.href)}-${index}`}
                                 href={item.href}

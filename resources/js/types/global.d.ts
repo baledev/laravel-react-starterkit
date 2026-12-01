@@ -12,6 +12,8 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            companyName: string | null;
+            logoUrl: string | null;
             auth: Auth;
             sidebarOpen: boolean;
             locale: string;

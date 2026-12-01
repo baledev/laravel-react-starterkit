@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\GeneralSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
@@ -30,6 +31,20 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureErrorPages();
+        $this->configureApplicationName();
+    }
+
+    /**
+     * Use the application name from the general settings wherever config('app.name')
+     * is read: the page title, the web manifest and mail.
+     */
+    protected function configureApplicationName(): void
+    {
+        if ($this->app->runningInConsole() && ! $this->app->runningUnitTests()) {
+            return;
+        }
+
+        config(['app.name' => $this->app->make(GeneralSettings::class)->appName()]);
     }
 
     /**

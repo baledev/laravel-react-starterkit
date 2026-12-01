@@ -3,6 +3,7 @@
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\ActivationController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\BrandingLogoController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
@@ -26,6 +27,8 @@ Route::get('site.webmanifest', fn () => response()->json([
 ], headers: ['Content-Type' => 'application/manifest+json']))
     ->withoutMiddleware('web')
     ->name('manifest');
+
+Route::get('branding/logo', BrandingLogoController::class)->name('branding.logo');
 
 Route::put('locale', [LocaleController::class, 'update'])->name('locale.update');
 

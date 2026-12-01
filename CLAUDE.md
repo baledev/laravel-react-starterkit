@@ -92,6 +92,10 @@ The frontend only learns what the user may do from `auth.can.*`; `auth.user` is 
 - Neither table has a foreign key to users, unlike other history: accounts stay deletable, so records keep a copy of the actor, subject and email address.
 - Records are pruned by the scheduled `model:prune` after the periods in `config/audit.php`.
 
+### Error pages
+
+`AppServiceProvider::configureErrorPages` renders `pages/error.tsx` for 403, 404, 500 and 503, and sends an expired page (419) back with a toast. JSON responses are left alone, and with `APP_DEBUG` on a 500 keeps Laravel's debug page. The page has no layout and must not rely on shared props, which are missing when the error happens before `HandleInertiaRequests` runs. A new status needs both the list in the provider and an entry in the page.
+
 ### Routing and frontend
 
 - `routes/web.php` requires `settings.php` and `admin.php`. Fortify registers the auth routes itself; its Inertia views are mapped in `FortifyServiceProvider`.
@@ -99,6 +103,8 @@ The frontend only learns what the user may do from `auth.can.*`; `auth.user` is 
 - Shared props and flash data are typed in `resources/js/types/global.d.ts`; add new keys there. `Inertia::flash('toast', ...)` is displayed globally.
 - Validation rules for profile and password fields are traits in `app/Concerns`, shared by Form Requests, actions and commands.
 - `resources/js/components/ui` holds shadcn "base-nova" components, excluded from lint and format. They are Base UI primitives: compose with the `render` prop, not `asChild`.
+- Install shadcn components only with `pnpm dlx shadcn@latest add <component>` (such as `pnpm dlx shadcn@latest add empty`). Do not write or copy their files by hand, and do not use another command such as `pnpm exec shadcn` or `npx shadcn`.
+- Empty states use the `Empty` component from `components/ui/empty`; `DataTable` already renders one when there are no rows.
 - UI text is in English. Commit messages are conventional commits written in Indonesian.
 
 ### Index pages use the data table

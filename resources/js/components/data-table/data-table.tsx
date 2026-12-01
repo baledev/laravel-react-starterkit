@@ -6,6 +6,7 @@ import type {
     Updater,
 } from '@tanstack/react-table';
 import { cn } from 'cn';
+import { Inbox, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { DataTablePagination } from '@/components/data-table/data-table-pagination';
@@ -13,6 +14,13 @@ import { DataTableSimplePagination } from '@/components/data-table/data-table-si
 import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
 import { dataTableFeatures } from '@/components/data-table/features';
 import type { DataTableColumnDef } from '@/components/data-table/features';
+import {
+    Empty,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from '@/components/ui/empty';
 import {
     Table,
     TableBody,
@@ -107,6 +115,10 @@ export function DataTable<TData extends { id: number | string }>({
         (id) => rowSelection[id],
     );
     const rows = table.getRowModel().rows;
+    // The server's query, since it is the one that produced these rows.
+    const isNarrowed =
+        serverQuery.search !== '' ||
+        Object.values(serverQuery.filters).some((values) => values.length > 0);
     const Pagination =
         'total' in paginator ? (
             <DataTablePagination
@@ -201,14 +213,33 @@ export function DataTable<TData extends { id: number | string }>({
                             </TableRow>
                         ))}
                         {rows.length === 0 && (
-                            <TableRow>
+                            <TableRow className="hover:bg-transparent">
                                 <TableCell
                                     colSpan={
                                         table.getVisibleLeafColumns().length
                                     }
-                                    className="h-24 text-center text-muted-foreground"
+                                    className="whitespace-normal"
                                 >
-                                    {emptyMessage}
+                                    <Empty>
+                                        <EmptyHeader>
+                                            <EmptyMedia variant="icon">
+                                                {isNarrowed ? (
+                                                    <SearchX />
+                                                ) : (
+                                                    <Inbox />
+                                                )}
+                                            </EmptyMedia>
+                                            <EmptyTitle>
+                                                {emptyMessage}
+                                            </EmptyTitle>
+                                            {isNarrowed && (
+                                                <EmptyDescription>
+                                                    Try another search or change
+                                                    the filters.
+                                                </EmptyDescription>
+                                            )}
+                                        </EmptyHeader>
+                                    </Empty>
                                 </TableCell>
                             </TableRow>
                         )}

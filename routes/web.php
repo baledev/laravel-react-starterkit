@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\ActivationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
@@ -22,6 +23,8 @@ Route::get('site.webmanifest', fn () => response()->json([
 ], headers: ['Content-Type' => 'application/manifest+json']))
     ->withoutMiddleware('web')
     ->name('manifest');
+
+Route::put('locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');

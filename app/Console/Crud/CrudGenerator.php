@@ -378,8 +378,8 @@ class CrudGenerator
             'formFields' => $this->each($this->formField(...), separator: "\n\n"),
             'searchPlaceholder' => 'Search '.$this->each(fn (CrudField $field): string => lcfirst($field->label()), $searchable, ' or ').'...',
             'tableFilters' => $this->each($this->tableFilter(...), $booleans),
-            'rowName' => $named ? "\${row.original.{$first->name}}" : "{$singular} #\${row.original.id}",
-            'dialogName' => $named ? "{{$resource->variable()}.{$first->name}}" : "{$singular} #{{$resource->variable()}.id}",
+            'rowLabel' => $named ? "row.original.{$first->name}" : "`{$singular} #\${row.original.id}`",
+            'dialogLabel' => $named ? "{$resource->variable()}.{$first->name}" : "`{$singular} #\${{$resource->variable()}.id}`",
         ];
     }
 
@@ -445,7 +445,7 @@ class CrudGenerator
                 $lines,
                 '    cell: ({ row }) => (',
                 "        <Badge variant={{$value} ? 'default' : 'secondary'}>",
-                "            {{$value} ? 'Yes' : 'No'}",
+                "            {{$value} ? i18n.t('Yes') : i18n.t('No')}",
                 '        </Badge>',
                 '    ),',
             );
@@ -498,7 +498,7 @@ class CrudGenerator
                 '            value="1"',
                 "            defaultChecked={{$value}}",
                 '        />',
-                "        <Label htmlFor=\"{$name}\">{$field->label()}</Label>",
+                "        <Label htmlFor=\"{$name}\">{t('{$field->label()}')}</Label>",
                 '    </div>',
                 "    <InputError message={errors.{$name}} />",
                 '</div>',
@@ -521,7 +521,7 @@ class CrudGenerator
 
         return implode("\n", [
             '<div className="grid gap-2">',
-            "    <Label htmlFor=\"{$name}\">{$field->label()}</Label>",
+            "    <Label htmlFor=\"{$name}\">{t('{$field->label()}')}</Label>",
             '    <'.($field->type === CrudFieldType::Text ? 'Textarea' : 'Input'),
             ...array_map(fn (string $attribute): string => "        {$attribute}", $attributes),
             '    />',

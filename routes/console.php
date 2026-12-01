@@ -12,4 +12,4 @@ Artisan::command('inspire', function () {
 Schedule::command('model:prune')->daily();
 
 // Dumps the database, see config/backup.php.
-Schedule::command('db:backup')->dailyAt(config('backup.time'))->onOneServer();
+Schedule::command('db:backup')->dailyAt(config('backup.time'))->timezone(config('app.display_timezone'))->onOneServer();

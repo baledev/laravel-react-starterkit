@@ -61,11 +61,24 @@ return [
     |
     | Here you may specify the default timezone for your application, which
     | will be used by the PHP date and date-time functions. The timezone
-    | is set to "UTC" by default as it is suitable for most use cases.
+    | is "UTC" and is also what the database stores. Leave it as it is and
+    | use the display timezone below for what people see.
     |
     */
 
     'timezone' => 'UTC',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Display Timezone
+    |--------------------------------------------------------------------------
+    |
+    | The timezone people see dates in. Dates are always stored in UTC (the
+    | timezone above), so changing this never shifts existing records.
+    |
+    */
+
+    'display_timezone' => env('APP_TIMEZONE', 'UTC'),
 
     /*
     |--------------------------------------------------------------------------

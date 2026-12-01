@@ -1,6 +1,6 @@
 # Production-like stack: web, queue worker, scheduler and PostgreSQL.
 #
-#   cp .env.example .env     # set APP_KEY, APP_URL, DB_PASSWORD, APP_ENV=production, APP_DEBUG=false
+#   cp .env.example .env     # set APP_KEY, APP_URL (http://localhost:8080 to match APP_PORT), DB_PASSWORD, APP_ENV=production, APP_DEBUG=false
 #   docker compose up -d --build
 #   docker compose run --rm app php artisan user:create-admin admin@example.com
 #

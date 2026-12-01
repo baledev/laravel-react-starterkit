@@ -108,12 +108,12 @@ This creates the model, migration, factory, data table index page, create and ed
 ### With Docker Compose
 
 ```bash
-cp .env.example .env    # set APP_KEY, APP_URL, DB_PASSWORD, APP_ENV=production and APP_DEBUG=false
+cp .env.example .env    # set APP_KEY, APP_URL (the address you open the app at, such as http://localhost:8080), DB_PASSWORD, APP_ENV=production and APP_DEBUG=false
 docker compose up -d --build
 docker compose run --rm app php artisan user:create-admin admin@example.com
 ```
 
-`compose.yaml` runs the web server (port `APP_PORT`, default 8080), a queue worker, the scheduler and PostgreSQL. A one-off `migrate` service migrates and seeds the roles on every `up`, before the other services start. Put a reverse proxy with TLS in front, and set `TRUSTED_PROXIES`. To update, pull the code and run `docker compose up -d --build`.
+`compose.yaml` runs the web server (port `APP_PORT`, default 8080; `APP_URL` must use the same port, since it is the base of the activation link printed by `user:create-admin`), a queue worker, the scheduler and PostgreSQL. A one-off `migrate` service migrates and seeds the roles on every `up`, before the other services start. Put a reverse proxy with TLS in front, and set `TRUSTED_PROXIES`. To update, pull the code and run `docker compose up -d --build`.
 
 Podman works too: use `podman compose` with a recent `podman-compose` (1.1 or later) or with Docker Compose pointed at the Podman socket. Older `podman-compose` versions ignore the `migrate` service's `service_completed_successfully` condition, so the other services may start before the migrations finish. Prefer named volumes over bind mounts with rootless Podman, which can leave files with the wrong owner. For local development, running only PostgreSQL in a container and using `composer dev` on the host is simpler: `podman run -d --name pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 docker.io/library/postgres:18`.
 

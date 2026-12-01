@@ -24,7 +24,7 @@ COPY --from=vendor /app/vendor ./vendor
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN cp .env.example .env && php artisan key:generate --force && pnpm run build
+RUN composer dump-autoload --no-dev --no-scripts && cp .env.example .env && php artisan key:generate --force && pnpm run build
 
 FROM base AS production
 ENV PHP_OPCACHE_ENABLE=1

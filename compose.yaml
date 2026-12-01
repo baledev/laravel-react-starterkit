@@ -51,7 +51,7 @@ services:
         condition: service_completed_successfully
 
   postgres:
-    image: postgres:18
+    image: docker.io/library/postgres:18
     environment:
       POSTGRES_DB: ${DB_DATABASE:-laravel_starterkit}
       POSTGRES_USER: ${DB_USERNAME:-postgres}

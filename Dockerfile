@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM serversideup/php:8.5-fpm-nginx AS base
+FROM docker.io/serversideup/php:8.5-fpm-nginx AS base
 USER root
 RUN install-php-extensions pdo_pgsql \
     && apt-get update \
@@ -8,7 +8,7 @@ RUN install-php-extensions pdo_pgsql \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /var/www/html
 
-FROM composer:2 AS vendor
+FROM docker.io/library/composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --ignore-platform-req=ext-pdo_pgsql
@@ -16,8 +16,8 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --ignor
 # The frontend build runs PHP (Wayfinder reads the routes), so it happens on the PHP image.
 # Only public/build leaves this stage.
 FROM base AS assets
-COPY --from=node:22-slim /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:22-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --from=docker.io/library/node:22-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=docker.io/library/node:22-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/corepack/dist/corepack.js /usr/local/bin/corepack \
     && corepack enable
 COPY --from=vendor /app/vendor ./vendor

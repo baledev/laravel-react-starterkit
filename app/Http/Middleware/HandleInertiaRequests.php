@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\Permission;
 use App\Enums\SupportedLocale;
+use App\Support\GeneralSettings;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,6 +41,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'companyName' => fn (): ?string => app(GeneralSettings::class)->companyName(),
+            'logoUrl' => fn (): ?string => app(GeneralSettings::class)->logoUrl(),
             'auth' => [
                 'user' => $request->user()?->withoutRelations(),
                 'can' => collect(Permission::cases())->mapWithKeys(fn (Permission $permission): array => [

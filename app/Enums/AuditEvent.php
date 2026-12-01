@@ -25,6 +25,7 @@ enum AuditEvent: string
     case RoleUpdated = 'role.updated';
     case RoleDeleted = 'role.deleted';
     case RolePermissionsChanged = 'role.permissions_changed';
+    case SettingsUpdated = 'settings.updated';
 
     public function label(): string
     {
@@ -47,6 +48,7 @@ enum AuditEvent: string
             self::RoleUpdated => __('Role updated'),
             self::RoleDeleted => __('Role deleted'),
             self::RolePermissionsChanged => __('Role permissions changed'),
+            self::SettingsUpdated => __('General settings updated'),
         };
     }
 }

@@ -329,5 +329,22 @@
     "Unread": "Belum dibaca",
     "Read": "Sudah dibaca",
     "You have no notifications.": "Anda tidak memiliki notifikasi.",
-    "{{name}} activated their account.": "{{name}} telah mengaktifkan akunnya."
+    "{{name}} activated their account.": "{{name}} telah mengaktifkan akunnya.",
+    "Manage settings": "Kelola pengaturan",
+    "Change the logo, application name and company details.": "Ubah logo, nama aplikasi, dan detail perusahaan.",
+    "General settings updated": "Pengaturan umum diperbarui",
+    "General settings updated.": "Pengaturan umum diperbarui.",
+    "Logo updated.": "Logo diperbarui.",
+    "Logo removed.": "Logo dihapus.",
+    "General settings": "Pengaturan umum",
+    "General": "Umum",
+    "Set the logo, application name and company details": "Atur logo, nama aplikasi, dan detail perusahaan",
+    "Change logo": "Ubah logo",
+    "Remove logo": "Hapus logo",
+    "Crop logo": "Potong logo",
+    "Application name": "Nama aplikasi",
+    "Company name": "Nama perusahaan",
+    "Tagline": "Slogan",
+    "Support email": "Email dukungan",
+    "Website": "Situs web"
 }

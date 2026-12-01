@@ -1,0 +1,15 @@
+# Copy to /etc/systemd/system/, adjust the paths and user, then:
+#   systemctl enable --now queue-worker
+[Unit]
+Description=Queue worker
+After=network.target postgresql.service
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/app
+ExecStart=/usr/bin/php artisan queue:work --tries=3 --max-time=3600
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

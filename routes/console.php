@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Deletes records past their retention period, see config/audit.php.
 Schedule::command('model:prune')->daily();
+
+// Dumps the database, see config/backup.php.
+Schedule::command('db:backup')->dailyAt(config('backup.time'))->onOneServer();

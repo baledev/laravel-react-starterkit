@@ -1,0 +1,70 @@
+# Production-like stack: web, queue worker, scheduler and PostgreSQL.
+#
+#   cp .env.example .env     # set APP_KEY, APP_URL (http://localhost:8080 to match APP_PORT), DB_PASSWORD, APP_ENV=production, APP_DEBUG=false
+#   docker compose up -d --build
+#   docker compose run --rm app php artisan user:create-admin admin@example.com
+#
+# The "migrate" service runs on every `up`: it migrates and seeds the roles before the others start.
+
+x-app: &app
+  build:
+    context: .
+    target: production
+  env_file: .env
+  environment:
+    DB_HOST: postgres
+    DB_PORT: 5432
+    DB_USERNAME: ${DB_USERNAME:-postgres}
+  volumes:
+    - storage:/var/www/html/storage
+  restart: unless-stopped
+
+services:
+  migrate:
+    <<: *app
+    command: sh -c "php artisan migrate --force && php artisan db:seed --class=RolePermissionSeeder --force"
+    restart: 'no'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    ports:
+      - '${APP_PORT:-8080}:8080'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  queue:
+    <<: *app
+    command: php artisan queue:work --tries=3 --max-time=3600
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  scheduler:
+    <<: *app
+    command: php artisan schedule:work
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  postgres:
+    image: docker.io/library/postgres:18
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-laravel_starterkit}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  storage:

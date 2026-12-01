@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +14,10 @@ export default function AuthSimpleLayout({
     const { t } = useTranslation();
     return (
         <div className="relative flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
-            <LanguageSwitcher className="absolute top-4 right-4" />
+            <div className="absolute top-4 right-4 flex items-center gap-1">
+                <ThemeToggle />
+                <LanguageSwitcher />
+            </div>
             <div className="w-full max-w-sm">
                 <div className="flex flex-col gap-8">
                     <div className="flex flex-col items-center gap-4">

@@ -26,6 +26,7 @@ class InitializeProject extends Command
      * @var list<string>
      */
     public const STARTER_FILES = [
+        'CHANGELOG.md',
         'CONTRIBUTING.md',
         'CODE_OF_CONDUCT.md',
         'SECURITY.md',

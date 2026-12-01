@@ -48,13 +48,13 @@ Check the database settings in `.env`, then run `composer setup` and `php artisa
 
 ### What `app:init` changes
 
-| File                                                                                                                 | Change                                |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `.env`, `.env.example`                                                                                               | `APP_NAME`, `DB_DATABASE`             |
-| `phpunit.xml`, `.github/workflows/tests.yml`                                                                         | Test database name                    |
-| `composer.json`, `composer.lock`                                                                                     | Package name, description and license |
-| `README.md`                                                                                                          | Replaced by a short project README    |
-| `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE`, `.github/PULL_REQUEST_TEMPLATE.md` | Removed                               |
+| File                                                                                                                                 | Change                                |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| `.env`, `.env.example`                                                                                                               | `APP_NAME`, `DB_DATABASE`             |
+| `phpunit.xml`, `.github/workflows/tests.yml`                                                                                         | Test database name                    |
+| `composer.json`, `composer.lock`                                                                                                     | Package name, description and license |
+| `README.md`                                                                                                                          | Replaced by a short project README    |
+| `CHANGELOG.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE`, `.github/PULL_REQUEST_TEMPLATE.md` | Removed                               |
 
 The license in `composer.json` becomes `proprietary`; pass `--license=MIT` (or another SPDX identifier) to choose another. `LICENSE` stays, as the MIT License requires its notice to remain with the code that comes from this starter kit. The files are only removed and the README only replaced the first time a project is initialized, never by `--force`.
 
@@ -149,6 +149,30 @@ Exceptions go to the `LOG_STACK` channels, `single` by default (`storage/logs/la
 - Add a hosted service such as [Sentry](https://docs.sentry.io/platforms/php/guides/laravel/) or [Laravel Nightwatch](https://nightwatch.laravel.com), following its installation guide. Both hook into Laravel's exception handling.
 - Send errors to a chat channel with `LOG_STACK=single,slack` and `LOG_SLACK_WEBHOOK_URL`, which reports `critical` errors and worse unless `LOG_LEVEL` says otherwise.
 - Watch `/up`, the health endpoint, with an uptime monitor, and failed jobs with `php artisan queue:failed`.
+
+## Versioning and updates
+
+Releases are tagged `vMAJOR.MINOR.PATCH` and listed in the [changelog](CHANGELOG.md). While the version is below 1.0, a minor release may contain breaking changes; each one is marked **Upgrade** in the changelog.
+
+A project made from the starter kit is an independent copy, and `app:init` renames files, so its history is unrelated to this repository. `app:init` also removes `CHANGELOG.md`, so read the changelog on GitHub. To apply upstream changes, bring the difference between two releases into your project:
+
+```bash
+git remote add starterkit https://github.com/baledev/laravel-react-starterkit.git
+git fetch starterkit --tags
+
+git diff v0.1.0 v0.2.0 -- . ':!README.md' ':!CHANGELOG.md' ':!composer.lock' ':!pnpm-lock.yaml' > ../starterkit.patch
+git switch -c update-starterkit-v0.2.0
+git apply --3way ../starterkit.patch
+```
+
+- Start from the release your project was made from (`git log` of your first commit says which). Afterwards, note the release you updated to, such as in a commit message, so the next update knows where to begin.
+- `--3way` leaves conflict markers where you changed the same lines. Resolve them, or add `--reject` to write the failed hunks to `.rej` files. Files your project renamed or removed show up as conflicts or are skipped.
+- The patch does not contain the project name, which `app:init` wrote in your own files: `README.md`, `composer.json` and the lock files are excluded, and `.env.example`, `phpunit.xml` and the CI workflow may conflict on the lines holding the name.
+- Update the lock files with `composer update` and `pnpm update` instead of copying them, and check `composer.json` and `package.json` by hand.
+- Run `composer ci:check` and your own tests, then run `php artisan migrate` and `php artisan db:seed --class=RolePermissionSeeder` as for any deploy. New migrations are in the patch.
+- Take only what you need: `git diff v0.1.0 v0.2.0 -- path/to/file` shows one file, and `git log v0.1.0..v0.2.0 -- path` lists the commits that touched it.
+
+The more a project changes the starter kit's own files, the more conflicts an update has. Put your code in new files where you can.
 
 ## Contributing
 

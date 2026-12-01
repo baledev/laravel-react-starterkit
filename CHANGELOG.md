@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to this starter kit are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org), as described in the [README](README.md#versioning-and-updates).
+
+Entries marked **Upgrade** need a step in a project that was made from the starter kit.
+
+## [Unreleased]
+
+### Added
+
+- `CHANGELOG.md`, tagged releases and instructions for applying upstream changes to a derived project.
+
+## [0.1.0] - 2026-12-02
+
+First tagged release.
+
+### Added
+
+- Invite-only accounts with activation links, deactivation, and protection of the last administrator.
+- Roles and permissions managed in the interface.
+- Audit log and sign-in history.
+- Two-factor authentication and passkeys.
+- Server-side data table with search, filters, sorting, paging, Excel export and import.
+- Private file uploads and in-app notifications.
+- Dashboard built from deferred sections, and error pages for 403, 404, 500 and 503.
+- English and Indonesian interface, with a configurable display timezone.
+- `make:crud` generator for resources that follow the data table conventions.
+- `app:init` command that renames a project made from the starter kit.
+- Deployment with Docker Compose or `deploy.sh`, and daily database backups.
+- Dependabot updates for Composer and pnpm.
+
+### Changed
+
+- Replaced npm with pnpm and SQLite with PostgreSQL.
+- Migrated the shadcn components to Base UI.
+
+### Removed
+
+- Self-registration, email password reset and email verification.
+
+[Unreleased]: https://github.com/baledev/laravel-react-starterkit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/baledev/laravel-react-starterkit/releases/tag/v0.1.0

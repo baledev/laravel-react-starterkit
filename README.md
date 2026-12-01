@@ -104,4 +104,4 @@ Built on the [Laravel React starter kit](https://github.com/laravel/react-starte
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Hermansyah, Aplikantara.

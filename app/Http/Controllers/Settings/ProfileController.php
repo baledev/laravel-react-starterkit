@@ -17,7 +17,9 @@ class ProfileController extends Controller
      */
     public function edit(): Response
     {
-        return Inertia::render('settings/profile');
+        return Inertia::render('settings/profile', [
+            'canDeleteAccount' => config()->boolean('account.self_deletion'),
+        ]);
     }
 
     /**
@@ -45,9 +47,11 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        Auth::logout();
-
+        // Deleting comes first, so a refused deletion leaves the user signed in.
         $user->delete();
+
+        // Auth::logout() would save the deleted user again to renew its remember token.
+        Auth::logoutCurrentDevice();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

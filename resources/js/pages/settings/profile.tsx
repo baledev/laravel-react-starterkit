@@ -9,11 +9,15 @@ import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
 
+type Props = {
+    canDeleteAccount: boolean;
+};
+
 type PageProps = {
     auth: Auth;
 };
 
-export default function Profile() {
+export default function Profile({ canDeleteAccount }: Props) {
     const { auth } = usePage<PageProps>().props;
 
     return (
@@ -91,7 +95,7 @@ export default function Profile() {
                 </Form>
             </div>
 
-            <DeleteUser />
+            {canDeleteAccount && <DeleteUser />}
         </>
     );
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -91,7 +92,31 @@ test('email verification status is unchanged when the email address is unchanged
     expect($user->refresh()->email_verified_at)->not->toBeNull();
 });
 
+test('account deletion is turned off by default', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('profile.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('canDeleteAccount', false));
+
+    $this->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertForbidden();
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh())->not->toBeNull();
+});
+
+test('profile page offers account deletion when it is turned on', function () {
+    config(['account.self_deletion' => true]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('profile.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('canDeleteAccount', true));
+});
+
 test('user can delete their account', function () {
+    config(['account.self_deletion' => true]);
+
     $user = User::factory()->create();
 
     $response = $this
@@ -109,6 +134,8 @@ test('user can delete their account', function () {
 });
 
 test('correct password must be provided to delete account', function () {
+    config(['account.self_deletion' => true]);
+
     $user = User::factory()->create();
 
     $response = $this

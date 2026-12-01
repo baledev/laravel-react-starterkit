@@ -54,7 +54,7 @@ class CreateAdminUser extends Command
             return self::SUCCESS;
         }
 
-        $link = $generateActivationLink->handle($user);
+        $link = $generateActivationLink->handle($user, isRecovery: true);
 
         $this->components->info("Activation link for {$user->email}, valid until {$link['expiresAt']->toDateTimeString()}:");
         $this->line($link['url']);

@@ -11,6 +11,14 @@ class ProfileDeleteRequest extends FormRequest
     use PasswordValidationRules;
 
     /**
+     * Determine if users may delete their own account.
+     */
+    public function authorize(): bool
+    {
+        return config()->boolean('account.self_deletion');
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>

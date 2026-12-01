@@ -87,6 +87,7 @@ Conventions are described in `CLAUDE.md`.
 
 - Set `APP_ENV=production`, `APP_DEBUG=false` and `APP_URL`.
 - Behind a reverse proxy, set `TRUSTED_PROXIES`.
+- Users cannot delete their own account. Set `ACCOUNT_SELF_DELETION=true` to allow it.
 - On every deploy, run `php artisan migrate --force` and `php artisan db:seed --class=RolePermissionSeeder --force`.
 - Build the frontend with `pnpm run build`, and keep a queue worker running (`php artisan queue:work`).
 

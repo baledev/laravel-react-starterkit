@@ -2,6 +2,7 @@
 
 namespace App\Actions\Invitations;
 
+use App\Exceptions\LastAdministratorException;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -19,14 +20,19 @@ class GenerateActivationLink
      * The host and protocol of the link follow the current request, or
      * APP_URL when called from the console.
      *
+     * The last active administrator is refused, unless access is being
+     * recovered from the console.
+     *
      * @return array{url: string, expiresAt: CarbonInterface}
+     *
+     * @throws LastAdministratorException
      */
-    public function handle(User $user): array
+    public function handle(User $user, bool $isRecovery = false): array
     {
         $token = Str::random(64);
         $expiresAt = now()->addHours(config()->integer('invitation.expires_in_hours'));
 
-        DB::transaction(function () use ($user, $token, $expiresAt): void {
+        DB::transaction(function () use ($user, $token, $expiresAt, $isRecovery): void {
             $user->forceFill([
                 'password' => Str::random(40),
                 'remember_token' => Str::random(60),
@@ -36,7 +42,9 @@ class GenerateActivationLink
                 'two_factor_secret' => null,
                 'two_factor_recovery_codes' => null,
                 'two_factor_confirmed_at' => null,
-            ])->save();
+            ]);
+
+            $isRecovery ? $user->saveWithoutAdministratorCheck() : $user->save();
 
             $user->passkeys()->delete();
 

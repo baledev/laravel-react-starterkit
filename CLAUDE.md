@@ -55,6 +55,12 @@ Lifecycle:
 
 Activation links must follow the host the admin is browsing, so the app runs unchanged on a LAN IP or a public domain. Do not force a root URL. `APP_URL` applies only to console-generated links (and to the passkey relying party); reverse proxies are configured with `TRUSTED_PROXIES`.
 
+Users cannot delete their own account unless `ACCOUNT_SELF_DELETION` is enabled (`config/account.php`).
+
+### The last administrator
+
+An active account with `manage-users` must always remain. The `ProtectsLastAdministrator` concern (used by `User` instead of `HasRoles`) makes `delete()`, deactivating through `save()`, `removeRole()`, `syncRoles()`, `revokePermissionTo()` and `syncPermissions()` throw `LastAdministratorException`, which returns the user to the previous page with an error toast. Change accounts through these model methods: query builder writes, `roles()->detach()` and changes to a role's permissions skip the check. `user:create-admin` is the only exception, so that access can be recovered from the console.
+
 ### Authorization
 
 Routes are gated by permission (`can:manage-users`), not role name. Roles and permissions are defined in `RolePermissionSeeder`, which is idempotent, must be run on deploy, and must be seeded in any test that relies on them. The frontend only learns what the user may do from the `auth.can.*` shared props in `HandleInertiaRequests`; `auth.user` is deliberately sent without relations.

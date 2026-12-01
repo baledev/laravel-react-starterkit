@@ -1,0 +1,107 @@
+# Laravel Starterkit
+
+An open source starter kit for internal applications: Laravel 13, Inertia v3, React 19 (TypeScript), Tailwind v4, PostgreSQL and Pest.
+
+"Internal" means software used by a known group of people, such as the staff of an organization, not a public application with open sign-up. Anyone is welcome to use it for their own internal applications.
+
+Included: invite-only accounts with activation links, roles and permissions, two-factor authentication, passkeys, account settings, and a server-side data table.
+
+## Requirements
+
+- PHP 8.5 with `pdo_pgsql`
+- Composer 2
+- Node.js 22 and pnpm
+- PostgreSQL
+
+## Create a new project
+
+### From a clone or a GitHub template
+
+```bash
+git clone https://github.com/baledev/laravel-react-starterkit.git my-app
+cd my-app
+composer install
+php artisan app:init "My App"
+```
+
+Check the database settings in `.env`, then:
+
+```bash
+composer setup
+php artisan user:create-admin admin@example.com
+```
+
+`composer setup` creates the database if it does not exist and generates the coding agent skills in `.claude` with Laravel Boost. The last command prints the activation link of the first administrator.
+
+### With Composer
+
+The project is named after its directory.
+
+```bash
+composer create-project internal/laravel-starterkit my-app --repository='{"type":"vcs","url":"https://github.com/baledev/laravel-react-starterkit.git"}' --stability=dev --remove-vcs
+cd my-app
+```
+
+Check the database settings in `.env`, then run `composer setup` and `php artisan user:create-admin` as above.
+
+`laravel new my-app --using=...` also runs the Composer hooks, but pass `--database=pgsql`. Without it the Laravel installer switches the project to SQLite.
+
+### What `app:init` changes
+
+| File                                         | Change                       |
+| -------------------------------------------- | ---------------------------- |
+| `.env`, `.env.example`                       | `APP_NAME`, `DB_DATABASE`    |
+| `phpunit.xml`, `.github/workflows/tests.yml` | Test database name           |
+| `composer.json`, `composer.lock`             | Package name and description |
+| `README.md`                                  | Title                        |
+
+The page title, sidebar, web app manifest, mail sender, cache prefix and session cookie follow `APP_NAME`.
+
+Options: `--package=vendor/name` sets the Composer package name, and `--force` renames a project that was already initialized. Rebuild the frontend afterwards.
+
+### After initializing
+
+- Replace `logo.svg`, the favicons and the `web-app-manifest-*.png` icons in `public/`.
+- Rewrite this README for the new project.
+- Remove or replace the files that describe this repository: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE` and `.github/PULL_REQUEST_TEMPLATE.md`.
+- Set the `license` field in `composer.json` for your project. Keep the notice in `LICENSE` for the code that comes from this starter kit, as the MIT License requires.
+
+## Development
+
+```bash
+composer dev        # server, queue worker, logs and Vite
+composer ci:check   # everything CI runs
+```
+
+Tests use a real PostgreSQL database named in `phpunit.xml` (`<database>_testing`). Create it once:
+
+```bash
+createdb -U postgres laravel_starterkit_testing
+```
+
+Seeding in the `local` environment (`php artisan db:seed`) creates the administrator `test@example.com` with the password `password`.
+
+Conventions are described in `CLAUDE.md`.
+
+## Deployment
+
+- Set `APP_ENV=production`, `APP_DEBUG=false` and `APP_URL`.
+- Behind a reverse proxy, set `TRUSTED_PROXIES`.
+- On every deploy, run `php artisan migrate --force` and `php artisan db:seed --class=RolePermissionSeeder --force`.
+- Build the frontend with `pnpm run build`, and keep a queue worker running (`php artisan queue:work`).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome.
+
+- [Contributing guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md): report vulnerabilities privately
+
+## Credits
+
+Built on the [Laravel React starter kit](https://github.com/laravel/react-starter-kit).
+
+## License
+
+Released under the [MIT License](LICENSE).

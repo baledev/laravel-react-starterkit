@@ -58,6 +58,12 @@ export default defineConfig({
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
+            // Written by Laravel Boost or for coding agents.
+            '.claude/**',
+            '.mcp.json',
+            'AGENTS.md',
+            'CLAUDE.md',
+            'boost.json',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

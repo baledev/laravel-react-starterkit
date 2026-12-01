@@ -1,17 +1,16 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/react-starter-kit",
+    "name": "internal/laravel-starterkit",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Laravel Starterkit",
     "keywords": [
         "laravel",
-        "framework"
+        "starter-kit"
     ],
     "license": "MIT",
     "require": {
         "php": "^8.3",
         "inertiajs/inertia-laravel": "^3.0",
-        "laravel/chisel": "^0.1.0",
         "laravel/fortify": "^1.37.2",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
@@ -25,7 +24,6 @@
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
-        "laravel/sail": "^1.53",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.9.3",
         "pestphp/pest": "^5.3",
@@ -47,8 +45,10 @@
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
-            "@php artisan key:generate",
+            "@php -r \"preg_match('/^APP_KEY=\\S/m', file_get_contents('.env')) || passthru(escapeshellarg(PHP_BINARY).' artisan key:generate --ansi');\"",
             "@php artisan migrate --force",
+            "@php artisan db:seed --class=RolePermissionSeeder --force",
+            "@php artisan boost:update --no-discover --ansi",
             "pnpm install",
             "pnpm run build"
         ],
@@ -90,6 +90,8 @@
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi",
+            "@php artisan app:init --from-directory --ansi",
+            "@php artisan boost:update --no-discover --ansi",
             "@php artisan migrate --graceful --ansi"
         ],
         "pre-package-uninstall": [

@@ -5,6 +5,23 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
 
+// Served by a route so the installed app carries APP_NAME. Browsers request it without cookies.
+Route::get('site.webmanifest', fn () => response()->json([
+    'name' => config('app.name'),
+    'short_name' => config('app.name'),
+    'icons' => array_map(fn (int $size): array => [
+        'src' => "/web-app-manifest-{$size}x{$size}.png",
+        'sizes' => "{$size}x{$size}",
+        'type' => 'image/png',
+        'purpose' => 'maskable',
+    ], [192, 512]),
+    'theme_color' => '#ffffff',
+    'background_color' => '#ffffff',
+    'display' => 'standalone',
+], headers: ['Content-Type' => 'application/manifest+json']))
+    ->withoutMiddleware('web')
+    ->name('manifest');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 });

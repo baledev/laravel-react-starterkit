@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { CheckCheck, Eye } from 'lucide-react';
+import { IconChecks, IconEye } from '@tabler/icons-react';
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import { DataTableRowActions } from '@/components/data-table/data-table-row-actions';
@@ -84,7 +84,7 @@ const columns = column.columns([
                             )
                         }
                     >
-                        <Eye />
+                        <IconEye />
                         {i18n.t('Mark as read')}
                     </DropdownMenuItem>
                 </DataTableRowActions>
@@ -132,7 +132,7 @@ export default function NotificationsIndex({ notifications, query }: Props) {
                                 )
                             }
                         >
-                            <CheckCheck />
+                            <IconChecks />
                             {t('Mark all as read')}
                         </Button>
                     }

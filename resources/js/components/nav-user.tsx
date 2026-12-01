@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { ChevronsUpDown } from 'lucide-react';
+import { IconSelector } from '@tabler/icons-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -38,7 +38,7 @@ export function NavUser() {
                         }
                     >
                         <UserInfo user={auth.user} />
-                        <ChevronsUpDown className="ml-auto size-4" />
+                        <IconSelector className="ml-auto size-4" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                         className="min-w-56 rounded-lg"

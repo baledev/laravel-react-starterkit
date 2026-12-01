@@ -1,10 +1,10 @@
 #if sheet
 import { Head } from '@inertiajs/react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { IconPencil, IconTrash } from '@tabler/icons-react';
 #endif
 #if page
 import { Head, Link } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
 #endif
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -80,7 +80,7 @@ function {{ variable }}Columns(
                 >
 #if sheet
                     <DropdownMenuItem onClick={() => onEdit(row.original)}>
-                        <Pencil />
+                        <IconPencil />
                         {i18n.t('Edit')}
                     </DropdownMenuItem>
 #endif
@@ -88,7 +88,7 @@ function {{ variable }}Columns(
                     <DropdownMenuItem
                         render={<Link href={edit(row.original.id)} />}
                     >
-                        <Pencil />
+                        <IconPencil />
                         {i18n.t('Edit')}
                     </DropdownMenuItem>
 #endif
@@ -96,7 +96,7 @@ function {{ variable }}Columns(
                         variant="destructive"
                         onClick={() => onDelete(row.original)}
                     >
-                        <Trash2 />
+                        <IconTrash />
                         {i18n.t('Delete')}
                     </DropdownMenuItem>
                 </DataTableRowActions>
@@ -156,7 +156,7 @@ export default function {{ pluralModel }}Index({
                             nativeButton={false}
                             render={<Link href={create()} />}
                         >
-                            <Plus />
+                            <IconPlus />
                             {t('Add {{name}}', { name: '{{ singular }}' })}
                         </Button>
                     }

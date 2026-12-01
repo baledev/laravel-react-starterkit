@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { Languages } from 'lucide-react';
+import { IconLanguage } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,7 +29,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
                     />
                 }
             >
-                <Languages />
+                <IconLanguage />
                 {current?.shortLabel}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">

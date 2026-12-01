@@ -1,5 +1,5 @@
 import { Form } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {{ model }}Controller from '@/actions/App/Http/Controllers/{{ model }}Controller';
@@ -24,7 +24,7 @@ export default function Create{{ model }}Sheet() {
     return (
         <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button size="sm" />}>
-                <Plus />
+                <IconPlus />
                 {t('Add {{name}}', { name: '{{ singular }}' })}
             </SheetTrigger>
             <SheetContent>

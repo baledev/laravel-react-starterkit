@@ -1,5 +1,5 @@
 import type { ReactTable, RowData } from '@tanstack/react-table';
-import { Settings2 } from 'lucide-react';
+import { IconAdjustmentsHorizontal } from '@tabler/icons-react';
 import type { DataTableFeatures } from '@/components/data-table/features';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,7 +33,7 @@ export function DataTableViewOptions<TData extends RowData>({
             <DropdownMenuTrigger
                 render={<Button variant="outline" size="sm" />}
             >
-                <Settings2 />
+                <IconAdjustmentsHorizontal />
                 {t('View')}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">

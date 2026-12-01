@@ -1,4 +1,4 @@
-import { AlertCircleIcon } from 'lucide-react';
+import { IconAlertCircle } from '@tabler/icons-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useTranslation } from 'react-i18next';
 
@@ -12,7 +12,7 @@ export default function AlertError({
     const { t } = useTranslation();
     return (
         <Alert variant="destructive">
-            <AlertCircleIcon />
+            <IconAlertCircle />
             <AlertTitle>
                 {title ? t(title) : t('Something went wrong.')}
             </AlertTitle>

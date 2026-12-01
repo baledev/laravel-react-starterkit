@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import type { InertiaLinkProps } from '@inertiajs/react';
-import type { LucideIcon } from 'lucide-react';
+import type { Icon as TablerIcon } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -19,7 +19,7 @@ export type SectionCard = {
     label: string;
     value: ReactNode;
     /** Shown before the badge label and after the footer title. */
-    icon?: LucideIcon;
+    icon?: TablerIcon;
     badge?: ReactNode;
     /** The first line of the footer. */
     title?: ReactNode;

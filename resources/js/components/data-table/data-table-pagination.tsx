@@ -1,9 +1,9 @@
 import {
-    ChevronLeft,
-    ChevronRight,
-    ChevronsLeft,
-    ChevronsRight,
-} from 'lucide-react';
+    IconChevronLeft,
+    IconChevronRight,
+    IconChevronsLeft,
+    IconChevronsRight,
+} from '@tabler/icons-react';
 import { DataTablePageSize } from '@/components/data-table/data-table-page-size';
 import { Button } from '@/components/ui/button';
 import type { DataTableControls } from '@/hooks/use-data-table-query';
@@ -56,7 +56,7 @@ export function DataTablePagination({
                         onClick={() => setPage(1)}
                     >
                         <span className="sr-only">{t('Go to first page')}</span>
-                        <ChevronsLeft />
+                        <IconChevronsLeft />
                     </Button>
                     <Button
                         variant="outline"
@@ -68,7 +68,7 @@ export function DataTablePagination({
                         <span className="sr-only">
                             {t('Go to previous page')}
                         </span>
-                        <ChevronLeft />
+                        <IconChevronLeft />
                     </Button>
                     <Button
                         variant="outline"
@@ -77,7 +77,7 @@ export function DataTablePagination({
                         onClick={() => setPage(page + 1)}
                     >
                         <span className="sr-only">{t('Go to next page')}</span>
-                        <ChevronRight />
+                        <IconChevronRight />
                     </Button>
                     <Button
                         variant="outline"
@@ -87,7 +87,7 @@ export function DataTablePagination({
                         onClick={() => setPage(lastPage)}
                     >
                         <span className="sr-only">{t('Go to last page')}</span>
-                        <ChevronsRight />
+                        <IconChevronsRight />
                     </Button>
                 </nav>
             </div>

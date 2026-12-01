@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Bell } from 'lucide-react';
+import { IconBell } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { index } from '@/routes/notifications';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +21,7 @@ export function NotificationBell() {
             }
             render={<Link href={index()} data-test="notification-bell" />}
         >
-            <Bell />
+            <IconBell />
             {unread > 0 && (
                 <span
                     data-test="notification-badge"

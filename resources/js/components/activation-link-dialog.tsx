@@ -1,4 +1,4 @@
-import { Check, Copy } from 'lucide-react';
+import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -80,7 +80,7 @@ function ActivationLinkDetails({ link }: { link: ActivationLink }) {
                     data-test="activation-link-input"
                 />
                 <Button type="button" onClick={copyLink}>
-                    {copiedText === link.url ? <Check /> : <Copy />}
+                    {copiedText === link.url ? <IconCheck /> : <IconCopy />}
                     {copiedText === link.url ? t('Copied') : t('Copy link')}
                 </Button>
             </div>

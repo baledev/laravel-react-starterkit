@@ -1,8 +1,6 @@
 <?php
 
 use App\Actions\Attachments\AttachFiles;
-use App\Concerns\AttachmentValidationRules;
-use App\Concerns\HasAttachments;
 use App\Models\Attachment;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -10,17 +8,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Testing\TestResponse;
-
-/**
- * A user stands in for the record that owns files, since none of the
- * application's models does yet.
- */
-class AttachmentOwner extends User
-{
-    use HasAttachments;
-
-    protected $table = 'users';
-}
+use Tests\Fixtures\AttachmentOwner;
+use Tests\Fixtures\AttachmentRules;
 
 beforeEach(function () {
     Storage::fake('local');
@@ -122,16 +111,7 @@ it('accepts only the signed-in user\'s own unattached uploads as form input', fu
     $attached = Attachment::query()->findOrFail(uploadAs($this->user)->json('id'));
     app(AttachFiles::class)->handle(AttachmentOwner::query()->findOrFail($this->user->id), [$attached->id]);
 
-    $rules = (new class
-    {
-        use AttachmentValidationRules;
-
-        /** @return array<string, mixed> */
-        public function rules(): array
-        {
-            return $this->attachmentRules();
-        }
-    })->rules();
+    $rules = (new AttachmentRules)->rules();
 
     $this->actingAs($this->user);
 

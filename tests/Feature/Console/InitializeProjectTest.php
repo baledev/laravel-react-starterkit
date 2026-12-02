@@ -24,7 +24,11 @@ beforeEach(function () use ($files) {
 
     foreach ($files as $file) {
         File::ensureDirectoryExists(dirname("{$this->projectPath}/{$file}"));
-        File::copy(base_path($file), "{$this->projectPath}/{$file}");
+
+        // A project made from the starter kit no longer has all of them, so stand in for those.
+        File::exists(base_path($file))
+            ? File::copy(base_path($file), "{$this->projectPath}/{$file}")
+            : File::put("{$this->projectPath}/{$file}", "Placeholder\n");
     }
 
     // A project made from the starter kit no longer has this name, so put it back.
@@ -188,6 +192,10 @@ it('writes the license into composer.json', function (array $arguments, string $
 ]);
 
 it('leaves the starter kit files in the real repository alone', function () {
+    if (File::json("{$this->originalBasePath}/composer.json")['name'] !== InitializeProject::STARTER_PACKAGE) {
+        $this->markTestSkipped('Only the starter kit repository has these files.');
+    }
+
     foreach (InitializeProject::STARTER_FILES as $path) {
         expect(File::exists("{$this->originalBasePath}/{$path}"))->toBeTrue();
     }

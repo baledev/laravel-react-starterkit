@@ -6,6 +6,21 @@ Entries marked **Upgrade** need a step in a project that was made from the start
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
+### Added
+
+- Global search in the header: Ctrl/Cmd+K opens a command menu with the pages, settings and actions the user may access.
+- Installation from Packagist with `composer create-project` or `laravel new --using`.
+
+### Changed
+
+- The sidebar navigation moved into the `useNavigationGroups` hook, shared with the command menu. **Upgrade:** add your own sidebar changes to the hook.
+
+### Fixed
+
+- The `app:init` tests no longer fail in a project made from the starter kit.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added
@@ -48,6 +63,7 @@ First tagged release.
 
 - Self-registration, email password reset and email verification.
 
-[Unreleased]: https://github.com/baledev/laravel-react-starterkit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/baledev/laravel-react-starterkit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/baledev/laravel-react-starterkit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/baledev/laravel-react-starterkit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/baledev/laravel-react-starterkit/releases/tag/v0.1.0

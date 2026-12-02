@@ -2,10 +2,14 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "baledev/laravel-react-starterkit",
     "type": "project",
-    "description": "Laravel Starterkit",
+    "description": "Invite-only Laravel, Inertia and React starter kit for internal applications, with roles, audit log, two-factor authentication and passkeys.",
     "keywords": [
         "laravel",
-        "starter-kit"
+        "starter-kit",
+        "inertia",
+        "react",
+        "rbac",
+        "internal-tools"
     ],
     "license": "MIT",
     "require": {

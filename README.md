@@ -15,6 +15,24 @@ Included: invite-only accounts with activation links, roles and permissions, an 
 
 ## Create a new project
 
+### With the Laravel installer
+
+```bash
+laravel new my-app --using=baledev/laravel-react-starterkit --database=pgsql
+cd my-app
+```
+
+Pass `--database=pgsql`: without it the Laravel installer switches the project to SQLite. The installer runs the Composer hooks, so the project is named after its directory. If it offers to install and build the frontend with npm, decline; this project uses pnpm.
+
+### With Composer
+
+```bash
+composer create-project baledev/laravel-react-starterkit my-app
+cd my-app
+```
+
+The project is named after its directory.
+
 ### From a clone or a GitHub template
 
 ```bash
@@ -24,6 +42,8 @@ composer install
 php artisan app:init "My App"
 ```
 
+### Then, for every method
+
 Check the database settings in `.env`, then:
 
 ```bash
@@ -31,20 +51,7 @@ composer setup
 php artisan user:create-admin admin@example.com
 ```
 
-`composer setup` creates the database if it does not exist and generates the coding agent skills in `.claude` with Laravel Boost. The last command prints the activation link of the first administrator.
-
-### With Composer
-
-The project is named after its directory.
-
-```bash
-composer create-project baledev/laravel-react-starterkit my-app --repository='{"type":"vcs","url":"https://github.com/baledev/laravel-react-starterkit.git"}' --stability=dev --remove-vcs
-cd my-app
-```
-
-Check the database settings in `.env`, then run `composer setup` and `php artisan user:create-admin` as above.
-
-`laravel new my-app --using=...` also runs the Composer hooks, but pass `--database=pgsql`. Without it the Laravel installer switches the project to SQLite.
+`composer setup` creates the database if it does not exist, runs the migrations, seeds the roles, installs and builds the frontend with pnpm, and generates the coding agent skills in `.claude` with Laravel Boost. The last command prints the activation link of the first administrator.
 
 ### What `app:init` changes
 

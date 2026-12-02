@@ -6,6 +6,12 @@ Entries marked **Upgrade** need a step in a project that was made from the start
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-02
+
+### Fixed
+
+- The tests no longer break in a project made with `laravel new --using`. The installer runs Pest's Drift over the test files, which rewrote the classes declared in `AttachmentTest.php`; they now live in `tests/Fixtures`.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added
@@ -63,7 +69,8 @@ First tagged release.
 
 - Self-registration, email password reset and email verification.
 
-[Unreleased]: https://github.com/baledev/laravel-react-starterkit/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/baledev/laravel-react-starterkit/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/baledev/laravel-react-starterkit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/baledev/laravel-react-starterkit/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/baledev/laravel-react-starterkit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/baledev/laravel-react-starterkit/releases/tag/v0.1.0
